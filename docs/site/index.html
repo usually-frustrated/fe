@@ -41,6 +41,102 @@
             <slot name="header"></slot>
             <slot name="hero"></slot>
             <main class="home">
+                <section id="diagram" class="arch-section" aria-labelledby="diagram-heading">
+                    <div class="heading">
+                        <h2 id="diagram-heading">A mid-sized setup</h2>
+                        <a href="demo/">Open full demo ↗</a>
+                    </div>
+                    <p>Four repos, one browser page. The platform config sets shared rules; each module owns its code and ships separately.</p>
+                    <div class="float-graph" role="img" aria-label="Architecture graph showing platform config controlling um1 and host, um1 reusing um2 via a nano-module, um1 and um2 mounting into host, and shared sdk um feeding the host top bar">
+                        <svg class="graph-lines" viewBox="0 0 1000 580" preserveAspectRatio="none" aria-hidden="true">
+                            <defs>
+                                <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--card-c)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </marker>
+                                <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </marker>
+                                <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--card-b)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </marker>
+                                <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                                    <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--card-a)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </marker>
+                            </defs>
+                            <!-- Platform config -> Control bus -->
+                            <path d="M 410 112 L 410 142" stroke="var(--card-c)" stroke-width="2" fill="none" marker-end="url(#arr-green)"/>
+                            <path d="M 24 146 L 870 146" stroke="var(--card-c)" stroke-width="2" fill="none"/>
+                            <!-- Control bus -> um1 & host -->
+                            <path d="M 155 146 L 155 196" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+                            <path d="M 555 146 L 555 210" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+                            <!-- um1 -> host sidebar -->
+                            <path d="M 274 282 C 325 282, 325 352, 396 352" stroke="var(--ink)" stroke-width="1.8" fill="none" marker-end="url(#arr-ink)"/>
+                            <!-- um1 nm -> um2 -->
+                            <path d="M 218 358 L 218 416" stroke="var(--card-b)" stroke-width="1.8" fill="none" marker-end="url(#arr-blue)"/>
+                            <!-- um2 -> host main panel -->
+                            <path d="M 274 494 L 560 494 Q 580 494 580 474 L 580 440" stroke="var(--ink)" stroke-width="1.8" fill="none" marker-end="url(#arr-ink)"/>
+                            <!-- shared sdk um -> host top bar -->
+                            <path d="M 754 270 L 496 270" stroke="var(--card-a)" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+                        </svg>
+
+                        <span class="control-label">Control</span>
+
+                        <article class="gnode gnode-platform float-a">
+                            <header>platform config</header>
+                            <pre><code>{
+  "requiredPlugins": ["@org/policy"],
+  "buildProfiles": { "prod": { "minify": true } },
+  "targets": { "prod": { "defaultProfile": "prod" } }
+}</code></pre>
+                        </article>
+
+                        <article class="gnode gnode-um1 float-b">
+                            <header>um1 <small>repo</small></header>
+                            <pre><code>import { format } from "@org/fe-um2";
+export function render(el) {
+  el.textContent = format(rows);
+  return () => el.replaceChildren();
+}</code></pre>
+                            <span class="nm-badge">nm</span>
+                        </article>
+
+                        <article class="gnode gnode-um2 float-c">
+                            <header>um2 <small>repo</small></header>
+                            <pre><code>export function format(rows) {
+  return rows.map(r => r.label);
+}
+export function render(el) {
+  // mounted in main panel
+}</code></pre>
+                        </article>
+
+                        <article class="gnode gnode-host float-d">
+                            <div class="win-bar">
+                                <strong>host</strong>
+                                <span class="win-dots" aria-hidden="true"><i>–</i><i>×</i></span>
+                            </div>
+                            <div class="win-top">
+                                <span class="slot-pill" title="shared sdk widget"></span>
+                                <span class="slot-pill" title="shared sdk widget"></span>
+                                <span class="slot-pill" title="shared sdk widget"></span>
+                            </div>
+                            <div class="win-body">
+                                <div class="win-side"><span>um1</span><code>sidebar</code></div>
+                                <div class="win-main"><span>um2</span><code>main panel</code></div>
+                            </div>
+                        </article>
+
+                        <article class="gnode gnode-sdk float-e">
+                            <header>shared sdk um <small>repo</small></header>
+                            <pre><code>export const session = {
+  user: () => getCurrentUser(),
+  track: (ev) => send(ev),
+};
+// shared via import map</code></pre>
+                        </article>
+                    </div>
+                </section>
+
                 <section id="how" aria-labelledby="how-heading">
                     <div class="heading">
                         <h2 id="how-heading">How <code>fe</code> works</h2>

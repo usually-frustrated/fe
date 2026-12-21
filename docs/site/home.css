@@ -58,5 +58,42 @@
   .topics span:first-child {display:none}
   .topics strong {grid-column:1/-1;background:var(--article-bg)}
 }
+.arch-section {overflow:hidden}
+.float-graph {position:relative;height:580px;margin-top:1.25rem;border:1px solid var(--rule);background:radial-gradient(circle,var(--dot) 1px,transparent 1px) 0 0/22px 22px,var(--bg)}
+.graph-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.control-label {position:absolute;left:2.4%;top:21.5%;font-size:.78rem;font-weight:700;color:var(--card-c);letter-spacing:.03em;z-index:2}
+.gnode {position:absolute;z-index:2;background:var(--bg);border:1.8px solid var(--ink);border-radius:12px;padding:.75rem .9rem;box-shadow:0 8px 22px rgba(0,0,0,.05);will-change:transform}
+.gnode header {display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:.82rem;font-weight:750;margin-bottom:.4rem}
+.gnode header small {font-size:.66rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--mid)}
+.gnode pre {margin:0;padding:.45rem .55rem;background:var(--code-bg);color:var(--code-text);border:1px solid var(--rule);border-radius:6px;font:.68rem/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.gnode-platform {left:27%;top:18px;width:28%;border-color:var(--card-c)}
+.gnode-platform header {color:var(--card-c)}
+.gnode-um1 {left:3.4%;top:200px;width:24%;min-height:156px}
+.gnode-um2 {left:3.4%;top:420px;width:24%;min-height:132px}
+.gnode-host {left:39.6%;top:214px;width:30%;min-height:224px;padding:0;overflow:hidden}
+.gnode-sdk {left:75.4%;top:198px;width:21.5%;border-color:var(--card-a)}
+.gnode-sdk header {color:var(--card-a)}
+.nm-badge {position:absolute;right:.65rem;bottom:.6rem;padding:.12rem .42rem;font:.7rem/1.2 ui-monospace,monospace;font-weight:700;color:var(--card-b);border:1.5px solid var(--card-b);border-radius:5px;background:var(--bg)}
+.win-bar {display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;border-bottom:1.5px solid var(--ink);font-size:.82rem;background:var(--article-bg)}
+.win-dots {display:flex;gap:.55rem;font-style:normal;color:var(--mid);font-weight:600}
+.win-dots i {font-style:normal}
+.win-top {display:flex;gap:.45rem;padding:.55rem .8rem;border-bottom:1.5px solid var(--card-a)}
+.slot-pill {width:24px;height:18px;border:1.5px solid var(--card-a);border-radius:4px;background:color-mix(in srgb,var(--card-a) 12%,transparent)}
+.win-body {display:grid;grid-template-columns:1fr 2fr;gap:.55rem;padding:.65rem .8rem;min-height:140px}
+.win-side,.win-main {border:1.5px solid var(--ink);border-radius:8px;padding:.55rem;display:flex;flex-direction:column;justify-content:space-between;font-size:.76rem}
+.win-side span,.win-main span {font-weight:750}
+.win-side code,.win-main code {font-size:.66rem;color:var(--mid)}
+@keyframes fe-float {0%,100%{transform:translateY(0px)}50%{transform:translateY(-6px)}}
+.float-a {animation:fe-float 7s ease-in-out infinite}
+.float-b {animation:fe-float 8.5s ease-in-out -1.5s infinite}
+.float-c {animation:fe-float 9s ease-in-out -3s infinite}
+.float-d {animation:fe-float 10s ease-in-out -2s infinite}
+.float-e {animation:fe-float 7.5s ease-in-out -4s infinite}
+@media(prefers-reduced-motion:reduce){.gnode{animation:none}}
+@media(max-width:860px){
+  .float-graph {height:auto;display:flex;flex-direction:column;gap:.85rem;padding:1rem}
+  .graph-lines,.control-label {display:none}
+  .gnode {position:static;width:100%;min-height:0;animation:none}
+}
 .home #demo {scroll-margin-top:6rem}
 .home .examples b {color:var(--accent)}
