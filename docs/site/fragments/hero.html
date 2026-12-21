@@ -53,6 +53,9 @@
             gap: 0.5rem;
         }
 
+        .card-label a { color: inherit; text-decoration: none; }
+        .card-label a::after { content: ""; position: absolute; inset: 0; }
+        .card:focus-within { outline: 2px solid var(--accent); }
         .card-desc {
             font-size: 0.82rem;
             color: var(--mid);
@@ -60,6 +63,11 @@
             margin-bottom: 1rem;
         }
 
+        @media(max-width:600px){
+            .card {padding:.7rem;overflow-wrap:anywhere}
+            .card .card-features {display:none}
+            .card .card-desc {margin:0}
+        }
         .card-features {
             margin-top: auto;
             font-size: 0.65rem;
@@ -78,75 +86,14 @@
             border-radius: 3px;
         }
     </style>
-    <a href="#" class="card">
+    <div class="card">
         <div class="card-label"><slot name="label"></slot></div>
         <div class="card-desc"><slot name="desc"></slot></div>
         <div class="card-features"><slot name="features"></slot></div>
-    </a>
-</fe-component>
-
-<fe-component name="HeroDiagram">
-    <style>
-        .diagram {
-            border: 1px solid var(--ink);
-            margin-top: auto;
-            background: var(--bg);
-        }
-
-        .diagram-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-        }
-
-        .diagram-cell {
-            padding: 1rem 1.25rem;
-            font-size: 0.68rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            border: 1px solid var(--rule);
-        }
-
-        .diagram-cell .sub {
-            font-weight: 400;
-            font-size: 0.62rem;
-            color: var(--ink);
-            margin-top: 0.2rem;
-            text-transform: none;
-            letter-spacing: 0;
-        }
-    </style>
-    <div class="diagram">
-        <div class="diagram-grid">
-            <div class="diagram-cell">
-                ◆ MFE teams
-                <div class="sub">
-                    <code>fe publish</code> · <code>fe dev</code> ·
-                    <code>fe new</code>
-                </div>
-            </div>
-            <div class="diagram-cell">
-                ◆ JIT server
-                <div class="sub">
-                    <code>fe serve</code> · compiles on demand
-                </div>
-            </div>
-            <div class="diagram-cell">
-                ◆ platform config
-                <div class="sub">
-                    <code>platform.json</code> · routes + packages
-                </div>
-            </div>
-            <div class="diagram-cell">
-                ◆ browser runtime
-                <div class="sub">
-                    import maps · <code>@fe/runtime</code> ·
-                    <code>render()</code>
-                </div>
-            </div>
-        </div>
     </div>
 </fe-component>
+
+
 
 <fe-component name="HeroLayout">
     <style>
@@ -185,6 +132,7 @@
                 border-bottom: 1px solid var(--rule);
             }
         }
+        .hero-left, .hero-right { min-width: 0; }
         .hero-right {
             padding: 2rem;
             display: flex;
@@ -199,8 +147,9 @@
             height: 100%;
         }
         @media (max-width: 600px) {
+            .hero-left, .hero-right { padding: 1.2rem; }
             .card-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2,minmax(0, 1fr));gap:.6rem;
             }
         }
     </style>
@@ -242,7 +191,7 @@
                 }
             }
             .hero-left h1 {
-                font-size: 2.25rem;
+                font-size: clamp(1.65rem, 2.75vw, 2.25rem);letter-spacing:-.045em;
                 line-height: 1.15;
             }
             .hero-left h1 .light {
@@ -251,38 +200,32 @@
             }
             .hero-left h1 strong {
                 font-weight: 900;
+                display: block;
+                text-wrap: balance;
             }
-            .hero-tagline {
-                font-size: 0.85rem;
-                font-weight: 700;
-                color: var(--accent);
-                margin-bottom: 0.75rem;
-                text-transform: uppercase;
+            @media (max-width: 600px) {
+                .hero-header-container { gap: 0.8rem; }
+                .hero-logo { width: 12vw; height: 12vw; }
+                .hero-left h1 { font-size: 6.4vw; }
+                .diagram-cell { padding: .8rem; overflow-wrap: anywhere; }
             }
-            .hero-intro {
-                font-size: 0.875rem;
-                line-height: 1.65;
-                color: var(--ink);
-                margin-bottom: 1.5rem;
-            }
+            .hero-intro {font-size:1rem;line-height:1.55;max-width:52ch;text-wrap:pretty}
+            .hero-intro p {margin:0 0 1rem}
+            .hero-intro .links {display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:0}
+            .hero-intro a {color:var(--accent);font-weight:700;text-underline-offset:4px}
         </style>
         <div class="hero-header-container">
             <img src="logo.png" class="hero-logo" alt="" />
             <h1>
-                <span class="light">a platform for</span
-                ><strong>microfrontends ✦</strong>
+                <span class="light">Microfrontends for</span>
+                <strong>teams that release independently.</strong>
             </h1>
         </div>
-        <p class="hero-tagline">Ship independently. Compose natively.</p>
         <div class="hero-intro">
-            <p>
-                Each team publishes TypeScript source. The JIT server compiles
-                it on first request. The browser resolves every
-                <code>@scope/fe-name</code> specifier through import maps at
-                runtime.
-            </p>
+            <p>Publish TypeScript source. The server compiles it on the first request. The browser loads modules with import maps.</p>
+            <p class="links"><a href="#how">How it works ↓</a><a href="#parts">Parts of fe ↓</a><a href="concepts/">Concepts →</a></p>
         </div>
-        <fe-compose name="HeroDiagram"></fe-compose>
+
     </div>
 
     <fe-compose
@@ -291,13 +234,12 @@
         data-char="⧉"
         style="border: 2px solid var(--card-a); color: var(--card-a)"
     >
-        <span slot="label">✦ Product engineering</span>
+        <span slot="label"><a href="#how">01 · How it works</a></span>
         <span slot="desc"
-            >How to scaffold, develop, and publish a MFE independently.</span
+            >Publish TypeScript, compile on first request, then cache.</span
         >
         <div slot="features">
-            <span>Scaffolding</span> <span>Dev workflow</span>
-            <span>Publishing</span>
+            <span>First request: 2 reads</span> <span>Repeat: 0</span>
         </div>
     </fe-compose>
     <fe-compose
@@ -306,13 +248,12 @@
         data-char="۞"
         style="border: 2px solid var(--card-b); color: var(--card-b)"
     >
-        <span slot="label">❖ Platform engineering</span>
+        <span slot="label"><a href="#parts">02 · Parts of fe</a></span>
         <span slot="desc"
-            >How to operate the JIT server, shell, and manifest.</span
+            >Seven parts and three rules.</span
         >
         <div slot="features">
-            <span>JIT Server</span> <span>Manifests</span>
-            <span>Rollbacks</span>
+            <span>Module</span> <span>Host app</span> <span>Platform</span>
         </div>
     </fe-compose>
     <fe-compose
@@ -321,13 +262,12 @@
         data-char="⎔"
         style="border: 2px solid var(--card-c); color: var(--card-c)"
     >
-        <span slot="label">◎ Architecture & design</span>
+        <span slot="label"><a href="#when">03 · When to use fe</a></span>
         <span slot="desc"
-            >The fe() convention, import map lifecycle, and plugin system.</span
+            >Consider fe when teams need separate release schedules.</span
         >
         <div slot="features">
-            <span>Convention</span> <span>Import Maps</span>
-            <span>Plugins</span>
+            <span>Teams</span> <span>AI agents</span>
         </div>
     </fe-compose>
     <fe-compose
@@ -336,14 +276,12 @@
         data-char="✺"
         style="border: 2px solid var(--card-d); color: var(--card-d)"
     >
-        <span slot="label">➤ Hands-on tutorials</span>
+        <span slot="label"><a href="concepts/">04 · Concepts</a></span>
         <span slot="desc"
-            >Step-by-step tutorials from hello world to toolkit
-            integration.</span
+            >Read short notes on composition, delivery, and NATIVES.</span
         >
         <div slot="features">
-            <span>Hello World</span> <span>State Sharing</span>
-            <span>Deps</span>
+            <span>10 topics</span>
         </div>
     </fe-compose>
 </fe-compose>

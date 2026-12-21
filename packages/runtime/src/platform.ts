@@ -1,6 +1,6 @@
 import type { PlatformConfig } from "@fe/core";
 import { parseSpecVersion } from "@fe/specifier";
-import { resolveVersion } from "./semver";
+import { resolveDependencyGraph } from "./semver";
 import { readOverrides, processUrlParams } from "./overrides";
 
 export type RenderFn = (container: HTMLElement, props: Record<string, unknown>) => () => void;
@@ -39,25 +39,7 @@ function resolveDeps(
   version: string,
   resolved: Map<string, string> = new Map(),
 ): Map<string, string> {
-  if (resolved.has(specifier)) return resolved;
-
-  const pkg = config.packages[specifier];
-  if (!pkg) throw new Error(`Unknown package: ${specifier}`);
-  const ver = pkg.versions[version];
-  if (!ver) throw new Error(`Unknown version ${version} for ${specifier}`);
-
-  resolved.set(specifier, ver.url);
-
-  for (const [depSpec, depRange] of Object.entries(ver.deps)) {
-    if (resolved.has(depSpec)) continue;
-    const depPkg = config.packages[depSpec];
-    if (!depPkg) throw new Error(`Unknown dep: ${depSpec}`);
-    const depVersion = resolveVersion(Object.keys(depPkg.versions), depRange);
-    if (!depVersion) throw new Error(`No version of ${depSpec} satisfies ${depRange}`);
-    resolveDeps(depSpec, depVersion, resolved);
-  }
-
-  return resolved;
+  return resolveDependencyGraph(config.packages, specifier, version, resolved);
 }
 
 function injectImportMap(imports: Record<string, string>): void {

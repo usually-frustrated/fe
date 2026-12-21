@@ -1,7 +1,16 @@
 import type { BuildOptions } from "./types";
 
+export interface ReleaseHookContext {
+  action: "activate" | "rollback";
+  route: string;
+  target: string | null;
+  previewId?: string;
+  revision: string;
+}
+
 export interface HookMap {
   "build:options": [options: BuildOptions];
+  "release:before": [context: ReleaseHookContext];
 }
 
 type HookName = keyof HookMap & string;

@@ -53,14 +53,20 @@ article td { padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--rule); vert
 .wip ul { margin-bottom: 0 !important; font-size: 0.85rem; }
 
 html-include[href*="header"] { position: sticky; top: 0; z-index: 100; min-height: 3.5rem; }
-html-include[href*="hero"] { min-height: 440px; }
+html-include[href*="hero"] { display: block; min-height: 0; }
 
 @media (max-width: 999px) {
     .layout { display: block; }
-    html-include[href*="hero"] { min-height: 800px; }
     #mobile-nav { border-right: none; border-bottom: 1px solid var(--rule); position: static; }
     #mobile-nav::before { display: none; }
     #mobile-nav > summary { display: block; padding: 0.875rem 1.5rem; min-height: 3rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; list-style: none; border-bottom: 1px solid var(--rule); }
     #mobile-nav > summary::-webkit-details-marker { display: none; }
     main { padding: 1.5rem; }
 }
+
+.live-demo {max-width:1200px;margin:auto;padding:2rem;border-bottom:1px solid var(--rule)}
+.live-demo h2 {font-size:clamp(1.6rem,4vw,2.25rem);letter-spacing:-.04em;margin:0}
+.live-demo p {max-width:70ch;font-size:.95rem;line-height:1.65}
+.live-demo a {color:var(--accent);font-size:.9rem;font-weight:700}
+.live-demo iframe {display:block;margin-top:1.5rem;border:0;background:var(--bg)}
+@media (max-width: 740px) { .live-demo {padding:1.25rem} }

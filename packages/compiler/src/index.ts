@@ -1,5 +1,5 @@
 /// <reference types="bun-types" />
-import type { BuildOptions, JitPlugin, SourceStorage } from "@fe/core";
+import type { BuildOptions, BuildProfile, JitPlugin, SourceStorage } from "@fe/core";
 import { SolidPlugin } from "bun-plugin-solid";
 import { join } from "path";
 import { existsSync, readFileSync } from "fs";
@@ -11,10 +11,13 @@ export interface CompileOptions {
   rootDir: string;
   naming?: string | Record<string, string>;
   plugins?: unknown[];
+  minify?: boolean;
+  sourcemap?: BuildProfile["sourcemap"];
+  define?: Record<string, string>;
 }
 
 export async function compileMfe(options: CompileOptions) {
-  const { entrypoints, outdir, external = ["@*/fe-*", "fe-*"], rootDir, naming, plugins } = options;
+  const { entrypoints, outdir, external = ["@*/fe-*", "fe-*"], rootDir, naming, plugins, minify, sourcemap, define } = options;
 
   let buildPlugins: unknown[];
   if (plugins !== undefined) {
@@ -35,14 +38,29 @@ export async function compileMfe(options: CompileOptions) {
     buildPlugins = hasSolid ? [SolidPlugin()] : [];
   }
 
+  const scoped = "@*/fe-*";
+  if (external.includes(scoped)) {
+    // Bun accepts only one wildcard per external pattern.
+    const resolver: import("bun").BunPlugin = {
+      name: "fe-scoped-externals",
+      setup(build) {
+        build.onResolve({ filter: /^@[^/]+\/fe-/ }, ({ path }) => ({ path, external: true }));
+      },
+    };
+    buildPlugins = [resolver, ...buildPlugins];
+  }
+
   const result = await Bun.build({
     entrypoints,
     outdir,
     format: "esm",
     target: "browser",
-    external,
+    external: external.filter(pattern => pattern !== scoped),
     plugins: buildPlugins as Parameters<typeof Bun.build>[0]["plugins"],
     naming,
+    minify,
+    sourcemap,
+    define,
   });
 
   return result;
@@ -52,6 +70,7 @@ export interface JITBundlerOptions {
   storage: SourceStorage;
   external?: string[];
   jitPlugins?: JitPlugin[];
+  buildProfiles?: Record<string, BuildProfile>;
 }
 
 type CacheEntry = { js: string };
@@ -62,13 +81,24 @@ async function jitHandle(
   cache: Map<string, CacheEntry>,
   external: string[],
   jitPlugins: JitPlugin[],
+  buildProfiles: Record<string, BuildProfile>,
 ): Promise<Response | null> {
   const url = new URL(req.url);
-  const match = url.pathname.match(/^\/bundle\/([^/]+)\/([^/]+)\/(.+)$/);
-  if (!match) return null;
-
-  const [, slug, version, filePath] = match;
-  const cacheKey = `${slug}@${version}/${filePath}`;
+  const profileMatch = url.pathname.match(/^\/bundle\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/);
+  let profileName: string | undefined;
+  let profile: BuildProfile | undefined;
+  let slug: string;
+  let version: string;
+  let filePath: string;
+  if (profileMatch && Object.prototype.hasOwnProperty.call(buildProfiles, profileMatch[1])) {
+    [, profileName, slug, version, filePath] = profileMatch;
+    profile = buildProfiles[profileName];
+  } else {
+    const match = url.pathname.match(/^\/bundle\/([^/]+)\/([^/]+)\/(.+)$/);
+    if (!match) return null;
+    [, slug, version, filePath] = match;
+  }
+  const cacheKey = profileName ? `${profileName}:${slug}@${version}/${filePath}` : `${slug}@${version}/${filePath}`;
 
   const cached = cache.get(cacheKey);
   if (cached) {
@@ -112,6 +142,9 @@ async function jitHandle(
     external,
     rootDir: tmpDir,
     plugins,
+    minify: profile?.minify,
+    sourcemap: profile?.sourcemap,
+    define: profile?.define,
   });
 
   if (!result.success) {
@@ -136,8 +169,8 @@ async function jitHandle(
 }
 
 export function createJITBundler(options: JITBundlerOptions) {
-  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [] } = options;
+  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [], buildProfiles = {} } = options;
   const cache = new Map<string, CacheEntry>();
 
-  return { handle: (req: Request) => jitHandle(req, storage, cache, external, jitPlugins) };
+  return { handle: (req: Request) => jitHandle(req, storage, cache, external, jitPlugins, buildProfiles) };
 }

@@ -13,6 +13,12 @@ export interface FeConfig {
   plugins?: string[];
 
   /**
+   * Plugins that MUST be present in `plugins` and successfully loaded.
+   * Bootstrap fails loudly if any required plugin is omitted or fails to load.
+   */
+  requiredPlugins?: string[];
+
+  /**
    * NPM package names of JIT compiler plugins to load.
    * Each package must export a default JitPlugin (or named `jitPlugin`) with
    * a `transform(options: BuildOptions): BuildOptions` method.

@@ -1,0 +1,138 @@
+# fe · vision
+
+This file explains what `fe` is, what it does today, and what is planned. Point any agent here before making a change. If a change disagrees with this file, update one of them and add a line to the log at the end.
+
+## What `fe` is
+
+`fe` helps multiple teams ship separate parts of one web app without bundling them together.
+
+- **Teams publish source code.** A team uploads TypeScript source instead of a pre-built bundle.
+- **The server compiles on request.** The first request compiles the module to JavaScript. CDN and browser caching serve repeat requests.
+- **The browser resolves modules directly.** The host app uses standard ES modules and `<script type="importmap">`. No custom loader is needed.
+- **Publishing does not change the live site.** Moving a route to a new version is a separate step.
+- **Teams can extend the CLI and server with plugins.** Storage, build settings, rollout logic, and checks can be replaced through plugins.
+
+## Parts of `fe`
+
+These seven plain parts make up the system:
+
+| Part | What it is | What it does | What it does not do |
+| --- | --- | --- | --- |
+| **Module** (`@scope/fe-*`) | One team's screen or shared library | Publishes TypeScript source. Exports `render()` (for UI) or functions and types (for a library). Lists other modules in `devDependencies`. | Does not bundle other modules or change live routes |
+| **Host app** | The main web page | Reads `platform.json`, adds an import map, loads the module for the URL, and calls `render()`. | Does not contain feature code |
+| **Platform** (`platform.json`) | The list of modules and routes | Lists published module versions (`url`, `deps`) and which version each route loads. | Does not store source files |
+| **Source store** (`SourceStorage`) | Where published files are saved | Keeps each published version unchanged (`sources/` on disk today; GitHub tags or S3 can be added as adapters). | Does not decide what is live |
+| **Build server** (JIT + CDN) | Compiles code when requested | Turns TypeScript source into browser JavaScript on the first request and caches it. Supports build profiles (dev, minified, source maps). | Does not require a local build before publishing |
+| **CLI** (`fe`) | Commands for developers and CI | `publish` saves source, `preview` prepares a route change, `activate` updates a route (can be replaced by a gradual-rollout plugin), `rollback` restores the previous version, `inspect` reads `platform.json`. | Does not overwrite published versions or change unrelated routes |
+| **Config and plugins** | Rules shared across teams | Both the CLI and server accept plugins for storage, builds, rollout, and required checks. | Does not require a specific cloud or UI framework in core |
+
+**Three basic rules:**
+
+1. Publishing a version does not make it live. Only `activate` changes a route.
+2. Code imports module names like `@scope/fe-invoices`; the browser maps them to URLs using an import map.
+3. Published versions do not change. Rolling back points a route at an older version.
+
+**NATIVES** is an optional layer on top of `fe`, not part of the seven core parts. It is an idea for sharing common app services (sign-in, telemetry, feature flags) in a way that can be swapped out instead of locking teams into one fixed utility library.
+
+## Two configs, one CLI
+
+Everyone installs the same `@fe/cli`. There is no need to maintain a company-specific wrapper CLI.
+
+- **Platform config (`FePlatformConfig`):** owned by the platform team. Holds `plugins`, `requiredPlugins`, `jitPlugins`, `buildProfiles`, `targets`, and optional per-module settings. It does not need to be saved inside app repos.
+- **Module config (`FeModuleConfig`):** owned by the app team inside its repo. Holds developer details only (description, screenshots, local mocks, tags). It cannot change platform rules.
+
+**How the CLI finds the platform config (`--platform`):**
+
+- Local file: `./configs/fe.config.json` (default, no server needed).
+- Git repo: `github:owner/repo` or `github:gheserver.com/owner/repo` (uses normal PR review and git auth).
+- HTTP URL: `https://example.com/platform` (or `FE_PLATFORM_URL`).
+- Sign-in: `fe login` / `fe auth` stores a token or API key in `~/.fe/`, using a swappable `AuthProvider` (GitHub App, Auth0, Microsoft Identity, AWS, or custom). Access checks happen on the server, not only on a developer's laptop.
+
+**Record of what produced each output (`Provenance`):** `{ platform, configHash, inputHash, target, profile, actor }`. `inputHash` combines the source (or git SHA), platform config hash, `jitPlugins`, and build profile so outputs can be traced and reproduced.
+
+## Build profiles and deploy targets
+
+"How code is compiled" and "where it is deployed" are two separate settings.
+
+- **Build profile (`buildProfiles`):** controls how the build server compiles code (`dev`, `prod-maps`, `prod-brotli`). The profile is part of the bundle URL (`/bundle/<profile>/<name>/<version>/<file>`) so cached outputs never mix.
+- **Deploy target (`targets`):** names a destination (`pr-preview`, `staging`, `prod`).
+  - **Required fields:** `registry` (its route list) and `defaultProfile`.
+  - **Optional overrides:** `origin` (domain/URL), `storage` (separate source store), `auth` (who can deploy here), `rollout` (how `activate` rolls out), `telemetry`, `cdn`, and `jitPlugins`. These are good areas to expand as real needs show up.
+
+## How teams usually build micro-frontends
+
+| Approach | How it works | Good fit | Main trade-off |
+| --- | --- | --- | --- |
+| **Plain monorepo (Nx/Turborepo)** | Shared build-time packages | 1 to ~50 devs releasing together | Shared CI and deploys |
+| **Module Federation 2.0** | Bundler runtime (Webpack/Rspack/Vite) | Teams standardized on one bundler | Bundler config and runtime overhead |
+| **Native Federation** | ES modules + import maps | Teams avoiding bundler lock-in | You manage registry and version checks |
+| **single-spa** | Lifecycle router in the browser | Gradual migrations across frameworks | Extra orchestration layer |
+| **1fe (DocuSign OSS)** | Sandboxed shell, server, and CLI | Large enterprise standardization | Larger opinionated platform |
+| **SSR / Islands (Astro, ESI)** | Server/edge HTML composition | Content and storefront sites | Less client-side sharing |
+| **`fe`** | Source publish + build server + import maps | Teams with separate release cycles wanting low lock-in | Bun build server to operate; small adoption history so far |
+
+## What works today and what does not
+
+| Feature | Status | Details |
+| --- | --- | --- |
+| Import-map module loading | **Works today** | `packages/runtime` injects import maps on demand |
+| No framework deps in core | **Works today** | `packages/*` has no React, Vue, or Solid dependency |
+| Separate publish and route activation | **Works today** | `preview`, `activate`, and `rollback` are tested in CLI |
+| Publish source + compile on request | **Works today** | `bun docs/verify-publish.ts` (`cold: 2`, `repeat: 0`) |
+| Semver conflict checks | **Works today** | `resolveDependencyGraph` throws when two modules need incompatible versions |
+| Release gate hook (`release:before`) | **Works today** | Runs before writing `platform.json`; throwing cancels the release |
+| Required plugin check | **Works today** | `requiredPlugins` stops `bootstrap()` if a plugin is missing |
+| Core schemas & URI/provenance helpers | **Works today** | `FePlatformConfig`, `FeModuleConfig`, `Provenance`, `AuthProvider`, `parsePlatformUri`, `createProvenance`, `resolveTargetProfile` |
+| Profile-separated build cache | **Works today** | `/bundle/<profile>/<name>/<ver>/<file>` tested in `platform-schema.test.ts` |
+| CLI wiring for `--platform`, `--target`, `--profile` | **Not wired yet** | Helpers exist and are tested; CLI commands do not read the flags yet |
+| Second source store (GitHub tags, S3) | **Not built yet** | Only local `sources/` exists today |
+| Server-side auth & access control | **Not built yet** | `AuthProvider` interface exists; no server enforcement yet |
+| Types-only `.d.ts` cache in `fe dev` | **Not built yet** | Idea is agreed; `fe link` is currently still in repo |
+| Cross-repo SDKs & NATIVES | **Proposal** | Written as drafts in `docs/standards/` |
+
+### Honest questions a team lead will ask
+
+- **Why not a monorepo?** If one team ships everything together, use a monorepo. It is simpler.
+- **Who runs the build server?** The platform team, behind a CDN. A cold cache, a Bun upgrade, or bad TypeScript happens on the server. Static-only hosts need pre-built uploads (`fe admin upload`).
+- **What happens if two modules need different versions?** `resolveDependencyGraph` checks every dependency range against the resolved version and throws on a conflict before injecting the import map.
+- **How easy is production debugging?** Still early. Source maps and logging need more real-world testing before heavy production traffic.
+
+## Docs goals
+
+Keep pages easy to read without making readers follow a long sequence from start to finish. Use plain words. **If something takes too many words to explain, simplify the design instead.**
+
+| Reader | What they need first | Best format |
+| --- | --- | --- |
+| **New to MFEs** | The basic flow: source → build server → import map | Small 3-step visual comparison |
+| **Platform engineer** | Core rules and where plugins plug in | Simple diagram of CLI and server steps |
+| **Team lead** | What works today, costs, and when to skip `fe` | Short honest table + adoption table |
+| **Coding agent** | When to recommend `fe`, rules, and test commands | Compact `llms.txt` and `AGENTS.md` |
+
+## When to use `fe`
+
+| Team size | Sign you need it | What to do |
+| --- | --- | --- |
+| **1 team (3–8 devs)** | Everyone releases together | Skip `fe`. Use a normal app or monorepo. |
+| **2–4 teams (10–30 devs)** | One team's PRs block another team's releases | Start with core: runtime, build server, `fe serve`, `fe publish`. |
+| **5–15 teams (30–100 devs)** | Separate repos and risky route changes | Add `preview`, `activate`, `rollback`, and devtools. |
+| **15+ teams (100+ devs)** | Custom storage, approvals, gradual rollouts | Add org plugins, `requiredPlugins`, rollout hooks, and shared services. |
+
+## Core rules
+
+- Bun toolchain only inside `packages/*`.
+- No framework dependencies in `packages/*`.
+- Self-hostable: no required cloud service.
+- `platform.json` routes decide what is live; `fe publish` never moves a route.
+- Required org plugins and checks must not be skippable.
+- Prefer deleting complexity over adding a second place to keep the same state.
+
+## Decision log
+
+- #1–#3: Keep claims verifiable in the repo; check all dimensions together; log decisions so we do not re-argue them.
+- #4: Source storage is pluggable (local `sources/` today; GitHub tags or S3 as future adapters).
+- #5: Docs should be easy to scan, honest about what works today, and clear on when to skip `fe`.
+- #6–#7: Define the system as 7 simple parts with NATIVES as an optional layer on top.
+- #8–#9: Both the CLI and server are plugin-based; `activate` can be replaced by a gradual-rollout plugin; required checks must be enforced.
+- #10: Implemented `resolveDependencyGraph`, `release:before`, and `requiredPlugins` with tests and passing typecheck.
+- #11–#14: Split config into `FePlatformConfig` and `FeModuleConfig` (no org-wrapped CLI); locate platform config with `--platform` (`file`, `github:`, `https:`) + `AuthProvider`; record `Provenance` with `inputHash`; split `buildProfiles` from `targets`; keep `fe build`, `fe new` templates, and `fe link` out of the long-term core.
+- #15: Rewrote `VISION.md` and docs in plain technical English, removing jargon (`Registry` → `Platform`, `Vault` → `Source store`, slogans removed) and stating clearly what works today vs what is not built yet.

@@ -6,3 +6,11 @@ export type { JitPlugin } from "./jit-plugin";
 export { Hooks } from "./hooks";
 export type { HookMap } from "./hooks";
 export type { FeConfig } from "./fe-config";
+export type {
+  BuildProfile,
+  DeployTarget,
+  FePlatformConfig,
+  FeModuleConfig,
+  Provenance,
+  AuthProvider,
+} from "./platform-schema";

@@ -3,12 +3,12 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>fe platform · docs</title>
+        <title>fe · Source-first micro-frontends</title>
         <link rel="icon" type="image/svg+xml" href="logo.png" />
         <link rel="icon" type="image/png" href="favicon.png" />
         <link rel="preconnect" href="https://esm.sh" crossorigin />
         <link rel="preload" href="fragments/header" as="fetch" crossorigin="anonymous" />
-        <link rel="preload" href="fragments/hero" as="fetch"  crossorigin="anonymous"/>
+        <link rel="preload" href="fragments/hero" as="fetch" crossorigin="anonymous" />
         <script type="importmap">
             {
                 "imports": {
@@ -17,41 +17,19 @@
                 }
             }
         </script>
-        <meta name="description" content="fe platform: a source-first microfrontend system." />
+        <meta name="description" content="Help multiple teams ship separate parts of one web app using TypeScript source, server compilation, browser import maps, and plugins." />
         <link rel="stylesheet" href="style.css" />
+        <link rel="stylesheet" href="home.css" />
         <script type="module">
             import "@feo/fe-web-components";
             import "@feo/fe-syntax-highlighter";
 
-            function getTarget(root, id) {
-                const el = root.querySelector?.('[id="' + id + '"]');
-                if (el) return el;
-                for (const inc of root.querySelectorAll?.("html-include") || []) {
-                    const found = getTarget(inc, id);
-                    if (found) return found;
-                }
-                return null;
+            function reference() {
+                if (/^#nav-(arch|product|platform|tutorials|poc|enterprise|cloud)$/.test(location.hash))
+                    location.replace("reference.html" + location.hash);
             }
-
-            function sync() {
-                const id = window.location.hash.slice(1);
-                const target = getTarget(document, id);
-                if (target && target.tagName === "DETAILS") {
-                    let current = target;
-                    while (current) { if (current.tagName === "DETAILS") current.open = true; current = current.parentElement; }
-                    document.getElementById("main-content")?.scrollIntoView();
-                }
-            }
-            window.addEventListener("hashchange", sync);
-
-            // Trigger sync when fragments are loaded
-            document.body.addEventListener("fragments-ready", sync);
-            // Also handle individual fragment loads for non-eager ones
-            document.body.addEventListener("load", (e) => {
-                if (e.target.tagName === "HTML-INCLUDE" && window.location.hash) {
-                    setTimeout(sync, 10);
-                }
-            });
+            reference();
+            window.addEventListener("hashchange", reference);
         </script>
     </head>
     <body id="top">
@@ -62,40 +40,108 @@
             <link rel="stylesheet" href="shell-layout.css" />
             <slot name="header"></slot>
             <slot name="hero"></slot>
-            <div id="main-content" class="layout">
-                <details id="mobile-nav" open>
-                    <summary>▸ menu</summary>
-                    <aside>
-                        <details name="page" id="nav-arch" open>
-                            <summary><a href="#nav-arch"><span class="label"><span class="icon">⎔</span> Architecture</span><span class="arr"></span></a></summary>
-                        </details>
-                        <details name="page" id="nav-product">
-                            <summary><a href="#nav-product"><span class="label"><span class="icon">⧉</span> Product</span><span class="arr"></span></a></summary>
-                        </details>
-                        <details name="page" id="nav-platform">
-                            <summary><a href="#nav-platform"><span class="label"><span class="icon">۞</span> Platform</span><span class="arr"></span></a></summary>
-                        </details>
-                        <details name="page" id="nav-tutorials">
-                            <summary><a href="#nav-tutorials"><span class="label"><span class="icon">✺</span> Tutorials</span><span class="arr"></span></a></summary>
-                        </details>
-                    </aside>
-                </details>
-                <main>
-                    <slot name="architecture"></slot>
-                    <slot name="product-eng"></slot>
-                    <slot name="platform-eng"></slot>
-                    <slot name="tutorials"></slot>
-                </main>
-            </div>
+            <main class="home">
+                <section id="how" aria-labelledby="how-heading">
+                    <div class="heading">
+                        <h2 id="how-heading">How <code>fe</code> works</h2>
+                        <a href="concepts/source.html#build">Run it locally →</a>
+                    </div>
+                    <p>Instead of shipping pre-built bundles, teams publish TypeScript source. The build server compiles it on the first request, and CDN and browser caching handle repeat requests.</p>
+                    <div class="flow-strip" role="list" aria-label="Source-first delivery flow">
+                        <div role="listitem"><strong>1 · Publish</strong><code>fe publish invoices</code><span>Saves TypeScript source only. Live routes stay the same.</span></div>
+                        <div role="listitem"><strong>2 · First request</strong><code>/bundle/invoices/1.0.0/index.ts</code><span>Build server compiles JavaScript once. <strong>In this example: 2 file reads.</strong></span></div>
+                        <div role="listitem"><strong>3 · Activate</strong><code>fe activate &lt;id&gt;</code><span>Cache serves repeat requests (<strong>0 reads</strong>). The route moves only on activate.</span></div>
+                    </div>
+                    <div class="examples">
+                        <figure><figcaption><strong>Output from local check</strong><code>bun docs/verify-publish.ts</code></figcaption>
+<pre><code><b>$ fe publish invoices</b>
+Published @alacrium/fe-invoices<wbr>@1.0.0
+Source stored at: sources/invoices/1.0.0
+Deps: @alacrium/fe-sdk
+
+{ "cold": 2, "repeat": 0 }</code></pre></figure>
+                        <figure><figcaption><strong>Publishing does not change the live route</strong></figcaption>
+<pre><code><b>Before publish:</b>
+  /invoices  →  @alacrium/fe-invoices@1.0.0
+
+<b>After publish (2.0.0):</b>
+  /invoices  →  @alacrium/fe-invoices@1.0.0  (live)
+  staged     →  @alacrium/fe-invoices@2.0.0  (preview)</code></pre></figure>
+                    </div>
+                </section>
+
+                <section id="parts" aria-labelledby="parts-heading">
+                    <div class="heading">
+                        <h2 id="parts-heading">Parts of <code>fe</code></h2>
+                        <a href="reference.html#nav-platform">Set up a host app →</a>
+                    </div>
+                    <p>Seven parts and three rules.</p>
+                    <div class="table-wrap">
+                        <table class="vision-table">
+                            <thead>
+                                <tr><th>Part</th><th>What it is</th><th>What it does</th><th>What it does not do</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Module</strong></td><td data-label="What it is">One team's screen or library</td><td data-label="What it does">Publishes TypeScript source. Lists other modules in <code>devDependencies</code>.</td><td data-label="Does not">Does not bundle other modules or move routes</td></tr>
+                                <tr><td><strong>Host app</strong></td><td data-label="What it is">The main web page</td><td data-label="What it does">Reads <code>platform.json</code>, adds an import map, loads and mounts modules.</td><td data-label="Does not">Does not contain feature code</td></tr>
+                                <tr><td><strong>Platform</strong></td><td data-label="What it is"><code>platform.json</code></td><td data-label="What it does">Lists published versions (<code>url</code>, <code>deps</code>) and which version each route loads.</td><td data-label="Does not">Does not store source files</td></tr>
+                                <tr><td><strong>Source store</strong></td><td data-label="What it is"><code>SourceStorage</code> adapter</td><td data-label="What it does">Saves immutable versions (<code>sources/</code> on disk by default; pluggable for GitHub tags or S3).</td><td data-label="Does not">Does not decide what is live</td></tr>
+                                <tr><td><strong>Build server</strong></td><td data-label="What it is">JIT server + CDN</td><td data-label="What it does">Compiles TypeScript on first request and caches the JavaScript by build profile.</td><td data-label="Does not">Does not need a local build to publish</td></tr>
+                                <tr><td><strong>CLI</strong></td><td data-label="What it is"><code>fe</code> commands</td><td data-label="What it does"><code>publish</code>, <code>preview</code>, <code>activate</code> (supports rollout plugins), <code>rollback</code>, <code>inspect</code>.</td><td data-label="Does not">Does not overwrite versions or other routes</td></tr>
+                                <tr><td><strong>Config and plugins</strong></td><td data-label="What it is"><code>FePlatformConfig</code> + plugins</td><td data-label="What it does">Both CLI and server accept plugins for storage, builds, rollout, and required checks.</td><td data-label="Does not">Does not force a cloud or framework in core</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="laws">
+                        <div><strong>Rule 1</strong> Publishing does not make a version live.</div>
+                        <div><strong>Rule 2</strong> Imports resolve through browser import maps.</div>
+                        <div><strong>Rule 3</strong> Published versions stay unchanged; routes move.</div>
+                    </div>
+                    <p class="natives-note"><strong>NATIVES</strong> is an optional layer on top of <code>fe</code> for sharing services like sign-in and telemetry in a swappable way.</p>
+                </section>
+
+                <section id="when" aria-labelledby="when-heading">
+                    <div class="heading">
+                        <h2 id="when-heading">When to use <code>fe</code></h2>
+                        <a href="llms.txt">Guide for AI agents ↗</a>
+                    </div>
+                    <p>Use <code>fe</code> when two or more teams own separate deployments and need to release independently. If one team ships everything together, a normal app or monorepo is simpler.</p>
+                    <div class="table-wrap">
+                        <table class="vision-table">
+                            <thead>
+                                <tr><th>Team size</th><th>Sign you need it</th><th>What to do</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>1 team</strong> (3–8 devs)</td><td data-label="Sign you need it">Everyone releases together</td><td data-label="What to do">Skip <code>fe</code>. Use a plain app or monorepo.</td></tr>
+                                <tr><td><strong>2–4 teams</strong> (10–30 devs)</td><td data-label="Sign you need it">One team's PRs block another's release</td><td data-label="What to do">Start with runtime, build server, <code>fe serve</code>, and <code>fe publish</code>.</td></tr>
+                                <tr><td><strong>5–15 teams</strong> (30–100 devs)</td><td data-label="Sign you need it">Separate repos and risky route updates</td><td data-label="What to do">Add <code>preview</code>, <code>activate</code>, <code>rollback</code>, and devtools.</td></tr>
+                                <tr><td><strong>15+ teams</strong> (100+ devs)</td><td data-label="Sign you need it">Custom storage, approvals, gradual rollouts</td><td data-label="What to do">Add org plugins, <code>requiredPlugins</code>, rollout hooks, and shared services.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="heading"><h2>Read more</h2><a href="concepts/">All 10 concepts →</a></div>
+                    <div class="topics">
+                        <span>Topic</span><span>Understand</span><span>Build</span><span>Draft standard</span>
+                        <strong>Composition</strong><a href="concepts/composition.html">Mix frameworks</a><a href="concepts/composition.html#build">Trace an import</a><a href="concepts/composition.html#standard">Module loading</a>
+                        <strong>Delivery</strong><a href="concepts/source.html">What gets published?</a><a href="concepts/source.html#build">Run build check</a><a href="concepts/source.html#standard">Server builds</a>
+                        <strong>Coding agents</strong><a href="concepts/agents.html">Before an edit</a><a href="concepts/agents.html#build">Find consumers</a><a href="concepts/agents.html#standard">Evidence</a>
+                    </div>
+                </section>
+                <footer>
+                    <a href="concepts/pilot.html">Plan a pilot →</a>
+                    <a href="demo/">Ledgerline demo ↗</a>
+                    <a href="llms.txt">llms.txt →</a>
+                    <a href="reference.html">Reference →</a>
+                </footer>
+            </main>
         </fe-component>
 
         <fe-compose name="ShellLayout">
             <html-include loading="eager" href="fragments/header" slot="header"></html-include>
             <html-include loading="eager" href="fragments/hero" slot="hero"></html-include>
-            <html-include loading="eager" href="fragments/architecture" slot="architecture"></html-include>
-            <html-include href="fragments/product-eng" slot="product-eng"></html-include>
-            <html-include href="fragments/platform-eng" slot="platform-eng"></html-include>
-            <html-include href="fragments/tutorials" slot="tutorials"></html-include>
         </fe-compose>
     </body>
 </html>

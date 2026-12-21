@@ -1,16 +1,39 @@
-# Cache-Control for main HTML and fragments (including extension-less URLs)
-# Browser cache for 1 hour, Edge cache for 1 day, background refresh for up to a year
+# Aggressive low-cost CDN caching for Cloudflare Pages (static free tier)
 
-# Match all fragments (which are extension-less in our fetches)
+# HTML pages & extension-less fragments: edge-cached 1 day, browser 5m, SWR 1 year
 /fragments/*
-  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=31536000
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
 
-# Match .html files explicitly
 /*.html
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+
+/
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+
+/demo/
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+
+/concepts/*
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+
+/llms.txt
+  Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=31536000
+  Content-Type: text/plain; charset=utf-8
+
+# Stylesheets & demo JS bundles: edge-cached 7 days, browser 1 day, SWR 1 year
+/*.css
+  Cache-Control: public, max-age=86400, s-maxage=604800, stale-while-revalidate=31536000
+
+/concepts/*.css
+  Cache-Control: public, max-age=86400, s-maxage=604800, stale-while-revalidate=31536000
+
+/demo/*.js
+  Cache-Control: public, max-age=86400, s-maxage=604800, stale-while-revalidate=31536000
+
+/concepts/*.json
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=31536000
 
-# Cache-Control for static assets (images, icons)
-# These are safe to cache for a long time
+# Immutable static media
 /*.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -19,3 +42,8 @@
 
 /*.ico
   Cache-Control: public, max-age=31536000, immutable
+
+# Baseline security headers
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

@@ -13,11 +13,13 @@ import { adminPlugin } from "./plugins/admin";
 import { publishPlugin } from "./plugins/publish";
 import { devPlugin } from "./plugins/dev";
 import { linkPlugin } from "./plugins/link";
+import { deploymentPlugin } from "./plugins/deployment";
 import { servePlugin } from "./plugins/serve";
 import { checkPlugin } from "./plugins/check";
+import { inspectPlugin } from "./plugins/inspect";
 import { newPlugin } from "./plugins/new";
 
-const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, linkPlugin, adminPlugin, publishPlugin, checkPlugin, newPlugin];
+const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, linkPlugin, adminPlugin, publishPlugin, checkPlugin, inspectPlugin, newPlugin, deploymentPlugin];
 
 export async function bootstrap(root: string): Promise<{ ctx: CliContext; hooks: Hooks }> {
   const configProvider = createJsonConfigProvider(root);
@@ -37,6 +39,13 @@ export async function bootstrap(root: string): Promise<{ ctx: CliContext; hooks:
   };
 
   const hooks = new Hooks();
+
+  const required = feConfig.requiredPlugins ?? [];
+  const configured = new Set(feConfig.plugins ?? []);
+  const missing = required.filter((name) => !configured.has(name));
+  if (missing.length > 0) {
+    throw new Error(`Missing required plugin(s): ${missing.join(", ")}`);
+  }
 
   const externalPlugins = await loadExternalPlugins(root, feConfig.plugins);
 
