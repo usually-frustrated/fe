@@ -19,7 +19,7 @@
         </script>
         <meta name="description" content="Help multiple teams ship separate parts of one web app using TypeScript source, server compilation, browser import maps, and plugins." />
         <link rel="stylesheet" href="style.css" />
-        <link rel="stylesheet" href="home.css?v=2" />
+        <link rel="stylesheet" href="home.css?v=3" />
         <script type="module">
             import "@feo/fe-web-components";
             import "@feo/fe-syntax-highlighter";
@@ -48,7 +48,7 @@
                     </div>
                     <p>Four repos, one browser page. The platform config sets shared rules; each module owns its code and ships separately.</p>
                     <div class="float-graph" role="img" aria-label="Architecture graph showing platform config controlling um1 and host, um1 reusing um2 via a nano-module, um1 and um2 mounting into host, and shared sdk um feeding the host top bar">
-                        <svg class="graph-lines" viewBox="0 0 1000 580" preserveAspectRatio="none" aria-hidden="true">
+                        <svg class="graph-lines" viewBox="0 0 1100 620" preserveAspectRatio="none" aria-hidden="true">
                             <defs>
                                 <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                                     <path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--card-c)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -64,50 +64,52 @@
                                 </marker>
                             </defs>
                             <!-- Platform config -> Control bus -->
-                            <path d="M 410 112 L 410 142" stroke="var(--card-c)" stroke-width="2" fill="none" marker-end="url(#arr-green)"/>
-                            <path d="M 24 146 L 870 146" stroke="var(--card-c)" stroke-width="2" fill="none"/>
-                            <!-- Control bus -> um1 & host -->
-                            <path d="M 155 146 L 155 196" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
-                            <path d="M 555 146 L 555 210" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+                            <path d="M 550 144 L 550 172" stroke="var(--card-c)" stroke-width="2" fill="none" marker-end="url(#arr-green)"/>
+                            <path d="M 32 178 L 1068 178" stroke="var(--card-c)" stroke-width="2" fill="none"/>
+                            <!-- Control bus -> um1, host, shared sdk um, um2 -->
+                            <path d="M 176 178 L 176 218" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+                            <path d="M 550 178 L 550 222" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+                            <path d="M 930 178 L 930 222" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
+                            <path d="M 18 178 L 18 504 Q 18 516 30 516 L 32 516" stroke="var(--card-c)" stroke-width="1.8" fill="none" marker-end="url(#arr-green)"/>
                             <!-- um1 -> host sidebar -->
-                            <path d="M 274 282 C 325 282, 325 352, 396 352" stroke="var(--ink)" stroke-width="1.8" fill="none" marker-end="url(#arr-ink)"/>
+                            <path d="M 332 302 C 368 302, 368 352, 404 352" stroke="var(--ink)" stroke-width="1.8" fill="none" marker-end="url(#arr-ink)"/>
                             <!-- um1 nm -> um2 -->
-                            <path d="M 218 358 L 218 416" stroke="var(--card-b)" stroke-width="1.8" fill="none" marker-end="url(#arr-blue)"/>
+                            <path d="M 176 382 L 176 424" stroke="var(--card-b)" stroke-width="1.8" fill="none" marker-end="url(#arr-blue)"/>
                             <!-- um2 -> host main panel -->
-                            <path d="M 274 494 L 560 494 Q 580 494 580 474 L 580 440" stroke="var(--ink)" stroke-width="1.8" fill="none" marker-end="url(#arr-ink)"/>
+                            <path d="M 332 516 L 560 516 Q 584 516 584 492 L 584 468" stroke="var(--ink)" stroke-width="1.8" fill="none" marker-end="url(#arr-ink)"/>
                             <!-- shared sdk um -> host top bar -->
-                            <path d="M 754 270 L 496 270" stroke="var(--card-a)" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
+                            <path d="M 792 292 L 696 292" stroke="var(--card-a)" stroke-width="1.8" fill="none" marker-end="url(#arr-amber)"/>
                         </svg>
 
                         <span class="control-label">Control</span>
 
                         <article class="gnode gnode-platform float-a">
                             <header>platform config</header>
-                            <pre><code>{
+                            <fe-code lang="json"><template>{
   "requiredPlugins": ["@org/policy"],
   "buildProfiles": { "prod": { "minify": true } },
   "targets": { "prod": { "defaultProfile": "prod" } }
-}</code></pre>
+}</template></fe-code>
                         </article>
 
                         <article class="gnode gnode-um1 float-b">
                             <header>um1 <small>repo</small></header>
-                            <pre><code>import { format } from "@org/fe-um2";
-export function render(el) {
+                            <fe-code lang="ts"><template>import { format } from "@org/fe-um2";
+export function render(el: HTMLElement) {
   el.textContent = format(rows);
   return () => el.replaceChildren();
-}</code></pre>
+}</template></fe-code>
                             <span class="nm-badge">nm</span>
                         </article>
 
                         <article class="gnode gnode-um2 float-c">
                             <header>um2 <small>repo</small></header>
-                            <pre><code>export function format(rows) {
-  return rows.map(r => r.label);
+                            <fe-code lang="ts"><template>export function format(rows: Row[]) {
+  return rows.map((r) => r.label);
 }
-export function render(el) {
+export function render(el: HTMLElement) {
   // mounted in main panel
-}</code></pre>
+}</template></fe-code>
                         </article>
 
                         <article class="gnode gnode-host float-d">
@@ -128,11 +130,11 @@ export function render(el) {
 
                         <article class="gnode gnode-sdk float-e">
                             <header>shared sdk um <small>repo</small></header>
-                            <pre><code>export const session = {
-  user: () => getCurrentUser(),
-  track: (ev) => send(ev),
+                            <fe-code lang="ts"><template>export const session = {
+  user: () => currentUser(),
+  track: (ev: Event) => send(ev),
 };
-// shared via import map</code></pre>
+// shared via import map</template></fe-code>
                         </article>
                     </div>
                 </section>
