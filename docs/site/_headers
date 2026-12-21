@@ -1,20 +1,20 @@
 # Aggressive low-cost CDN caching for Cloudflare Pages (static free tier)
 
-# HTML pages & extension-less fragments: edge-cached 1 day, browser 5m, SWR 1 year
+# HTML pages & extension-less fragments: browser 1m, edge 5m, SWR 1 hour
 /fragments/*
-  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
 /*.html
-  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
 /
-  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
 /demo/
-  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
 /concepts/*
-  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=31536000
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
 /llms.txt
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=31536000
