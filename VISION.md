@@ -84,7 +84,8 @@ Everyone installs the same `@fe/cli`. There is no need to maintain a company-spe
 | Required plugin check | **Works today** | `requiredPlugins` stops `bootstrap()` if a plugin is missing |
 | Core schemas & URI/provenance helpers | **Works today** | `FePlatformConfig`, `FeModuleConfig`, `Provenance`, `AuthProvider`, `parsePlatformUri`, `createProvenance`, `resolveTargetProfile` |
 | Profile-separated build cache | **Works today** | `/bundle/<profile>/<name>/<ver>/<file>` tested in `platform-schema.test.ts` |
-| CLI wiring for `--platform`, `--target`, `--profile` | **Not wired yet** | Helpers exist and are tested; CLI commands do not read the flags yet |
+| `--platform` URI & `.fe/platform.json` cache | **Works today** | `fe --platform <uri> init` writes gitignored `.fe/platform.json`; revalidates via `ETag`/`If-None-Match` (`304`) |
+| CLI flags for `--target` and `--profile` | **Not wired yet** | Helpers exist and are tested; command flags are next |
 | Second source store (GitHub tags, S3) | **Not built yet** | Only local `sources/` exists today |
 | Server-side auth & access control | **Not built yet** | `AuthProvider` interface exists; no server enforcement yet |
 | Types-only `.d.ts` cache in `fe dev` | **Not built yet** | Idea is agreed; `fe link` is currently still in repo |

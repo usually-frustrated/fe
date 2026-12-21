@@ -18,12 +18,28 @@ import { servePlugin } from "./plugins/serve";
 import { checkPlugin } from "./plugins/check";
 import { inspectPlugin } from "./plugins/inspect";
 import { newPlugin } from "./plugins/new";
+import { loadPlatformConfig } from "./platform-cache";
 
 const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, linkPlugin, adminPlugin, publishPlugin, checkPlugin, inspectPlugin, newPlugin, deploymentPlugin];
 
-export async function bootstrap(root: string): Promise<{ ctx: CliContext; hooks: Hooks }> {
-  const configProvider = createJsonConfigProvider(root);
-  const feConfig = await configProvider.get();
+export interface BootstrapOptions {
+  platformUri?: string;
+  fetchImpl?: typeof fetch;
+}
+
+export async function bootstrap(root: string, options?: BootstrapOptions): Promise<{ ctx: CliContext; hooks: Hooks }> {
+  const localProvider = createJsonConfigProvider(root);
+  const localConfig = await localProvider.get();
+  const loadedPlatform = await loadPlatformConfig(root, options?.platformUri, options?.fetchImpl);
+  const feConfig = loadedPlatform
+    ? {
+        ...localConfig,
+        plugins: loadedPlatform.config.plugins ?? localConfig.plugins,
+        requiredPlugins: loadedPlatform.config.requiredPlugins ?? localConfig.requiredPlugins,
+        jitPlugins: loadedPlatform.config.jitPlugins ?? localConfig.jitPlugins,
+      }
+    : localConfig;
+  const configProvider = loadedPlatform ? { get: async () => feConfig } : localProvider;
 
   const ctx: CliContext = {
     root,

@@ -20,9 +20,9 @@ Work is grouped into **sequential** steps (each unlocks the next) and **parallel
 
 ### Stage 1 — Finish wiring what is already designed (sequential)
 
-1. **Wire `--platform`, `--target`, and `--profile` into `@fe/cli`.** Connect `parsePlatformUri`, `resolveTargetProfile`, and `createProvenance` into `bootstrap()`, `preview`, `activate`, `rollback`, and `serve`.
-2. **Record `Provenance` on every output.** Store `{ platform, configHash, inputHash, target, profile, actor }` on published versions, previews, releases, and JIT bundle metadata.
-3. **Add `github:` `ConfigProvider` adapter.** Read `FePlatformConfig` from a protected GitHub / GHE repo with no local copy inside app repos.
+1. ~~**Wire `--platform` and `fe --platform <uri> init`.**~~ Done: `.fe/platform.json` cache (gitignored) with `ETag` / `If-None-Match` (`304`) revalidation and `github:` / `http(s)` / local file support.
+2. **Wire `--target` and `--profile` flags into `preview`, `activate`, `rollback`, and `serve`.**
+3. **Record `Provenance` on every output.** Store `{ platform, configHash, inputHash, target, profile, actor }` on published versions, previews, releases, and JIT bundle metadata.
 4. **Enforce `fe.config.json` separation.** Split platform config (strict, centrally owned) from `FeModuleConfig` (local developer metadata only).
 
 ### Stage 2 — Streamline the developer workflow (parallel with Stage 1 once #1 lands)
