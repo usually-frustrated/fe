@@ -71,6 +71,7 @@ export interface JITBundlerOptions {
   external?: string[];
   jitPlugins?: JitPlugin[];
   buildProfiles?: Record<string, BuildProfile>;
+  allowedVersions?: (slug: string, version: string) => boolean | Promise<boolean>;
 }
 
 type CacheEntry = { js: string };
@@ -79,9 +80,11 @@ async function jitHandle(
   req: Request,
   storage: SourceStorage,
   cache: Map<string, CacheEntry>,
+  inFlight: Map<string, Promise<Response>>,
   external: string[],
   jitPlugins: JitPlugin[],
   buildProfiles: Record<string, BuildProfile>,
+  allowedVersions?: (slug: string, version: string) => boolean | Promise<boolean>,
 ): Promise<Response | null> {
   const url = new URL(req.url);
   const profileMatch = url.pathname.match(/^\/bundle\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/);
@@ -98,6 +101,11 @@ async function jitHandle(
     if (!match) return null;
     [, slug, version, filePath] = match;
   }
+
+  if (allowedVersions && !(await allowedVersions(slug, version))) {
+    return new Response(`Version not registered: ${slug}@${version}`, { status: 404 });
+  }
+
   const cacheKey = profileName ? `${profileName}:${slug}@${version}/${filePath}` : `${slug}@${version}/${filePath}`;
 
   const cached = cache.get(cacheKey);
@@ -110,6 +118,29 @@ async function jitHandle(
     });
   }
 
+  const pending = inFlight.get(cacheKey);
+  if (pending) return (await pending).clone();
+
+  const task = compileForRequest(storage, cache, cacheKey, slug, version, filePath, external, jitPlugins, profile);
+  inFlight.set(cacheKey, task);
+  try {
+    return (await task).clone();
+  } finally {
+    inFlight.delete(cacheKey);
+  }
+}
+
+async function compileForRequest(
+  storage: SourceStorage,
+  cache: Map<string, CacheEntry>,
+  cacheKey: string,
+  slug: string,
+  version: string,
+  filePath: string,
+  external: string[],
+  jitPlugins: JitPlugin[],
+  profile?: BuildProfile,
+): Promise<Response> {
   const allFiles = await storage.listFiles(slug, version);
   if (allFiles.length === 0) {
     return new Response(`Source not found: ${slug}@${version}`, { status: 404 });
@@ -169,8 +200,9 @@ async function jitHandle(
 }
 
 export function createJITBundler(options: JITBundlerOptions) {
-  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [], buildProfiles = {} } = options;
+  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [], buildProfiles = {}, allowedVersions } = options;
   const cache = new Map<string, CacheEntry>();
+  const inFlight = new Map<string, Promise<Response>>();
 
-  return { handle: (req: Request) => jitHandle(req, storage, cache, external, jitPlugins, buildProfiles) };
+  return { handle: (req: Request) => jitHandle(req, storage, cache, inFlight, external, jitPlugins, buildProfiles, allowedVersions) };
 }

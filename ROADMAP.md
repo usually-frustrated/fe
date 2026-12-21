@@ -45,6 +45,20 @@ Work is grouped into **sequential** steps (each unlocks the next) and **parallel
 - **NATIVES.** Turn the optional capability-sharing layer (`docs/standards/natives.md`) into small, testable examples once two real modules need swappable sign-in, telemetry, or feature flags.
 - **Cross-repo contract checks & observability.** Automated breaking-change checks across declared consumers and per-module runtime timing/error attribution.
 
+## Open items (verdicts)
+
+- **CSS & global leakage (#1):** baseline guidance only; teams solve fully at platform level (e.g., CSS-in-JS).
+- **Runtime error isolation (#2):** document only; framework-specific handling stays in community plugins.
+- **Open-tab version skew (#3):** raise as a backwards-compatibility guideline; migrate versions when no sessions are active.
+- **Rollback reproducibility (#4):** call out that upgrading Bun is a commitment; fall forward until measured as needing a `fe`-level fix.
+- ~~**Build-server amplification (#5):**~~ Done in `@fe/compiler` — shares an ongoing compile across waiting requests and checks optional `allowedVersions(slug, version)`.
+- **Raw source publish leaks (#6):** enforce a strict file allowlist in `fe publish` so secrets or unused files are never uploaded.
+- **Distributed `fe serve` at the edge:** run `fe serve` across edge workers backed by a shared source store (e.g., S3/R2/GitHub).
+- **External source maps in production (#7):** stay out of the way — pass `sourcemap` through; teams handle exposure however they already do.
+- **Private `github:` repos & GHE auth (#8):** reuse whatever git auth the developer or CI already uses.
+- **Types-only `.d.ts` cache + `tsconfig.json`:** wire `typeRoots`/`paths` so editors pick up `.fe/types/` automatically.
+- **Server-side `Provenance` verification:** verify `configHash` and `inputHash` on the server rather than trusting CLI-supplied values.
+
 ## How we decide to move an item
 
 Check [VISION.md](VISION.md) before starting work:
