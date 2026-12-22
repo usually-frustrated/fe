@@ -1,232 +1,182 @@
 {
   "nodes": [
     {
-      "id": "grp-thesis",
-      "type": "group",
-      "label": "Thesis & Rules",
-      "x": 0,
-      "y": 0,
-      "width": 1680,
-      "height": 210,
-      "color": "1"
-    },
-    {
       "id": "thesis",
       "type": "text",
-      "x": 30,
-      "y": 50,
-      "width": 1000,
-      "height": 135,
+      "x": 580,
+      "y": 0,
+      "width": 560,
+      "height": 180,
       "color": "4",
-      "text": "**fe · Open-standard microfrontends, built for governance that scales**\n\nMove fast without drifting apart. Teams publish TypeScript source; the server compiles and bundles dynamically as the frontend changes (without deciding it all at dev time). Add plugins as teams grow.\n\nHeavily inspired by 1fe · Live site: https://fe.frustrated.dev · Repo: usually-frustrated/fe"
+      "text": "**fe · Open-standard microfrontends**\n\nBuilt for governance that scales. Teams publish TypeScript source; the server compiles and bundles dynamically as the frontend changes (without deciding it all at dev time). Add plugins as teams grow.\n\nInspired by 1fe · https://fe.frustrated.dev"
     },
     {
       "id": "rules",
       "type": "text",
-      "x": 1060,
-      "y": 50,
-      "width": 590,
-      "height": 135,
+      "x": 40,
+      "y": 20,
+      "width": 420,
+      "height": 165,
       "color": "1",
-      "text": "**3 Basic Rules & Core Invariants**\n- Publishing does NOT make a version live (only `activate` moves a route)\n- Bare specifiers resolve via browser `<script type=\"importmap\">`\n- Published versions stay frozen; rollback repoints a route\n- `packages/*`: Bun-only, zero framework deps, self-hostable"
-    },
-
-    {
-      "id": "grp-config",
-      "type": "group",
-      "label": "Config & Governance",
-      "x": 0,
-      "y": 250,
-      "width": 470,
-      "height": 680,
-      "color": "5"
-    },
-    {
-      "id": "platform-config",
-      "type": "text",
-      "x": 30,
-      "y": 300,
-      "width": 410,
-      "height": 185,
-      "color": "5",
-      "text": "**Platform Config (`FePlatformConfig`)**\nStrict JSON, centrally owned by platform team.\n- Fields: `plugins`, `requiredPlugins`, `jitPlugins`, `buildProfiles`, `targets`, `overrides`\n- Located via `--platform <uri>` (`file`, `github:owner/repo`, `github:host/owner/repo#ref`, `https://...`)\n- `fe --platform <uri> init` caches to gitignored `.fe/platform.json` with `ETag` (`304`) revalidation"
-    },
-    {
-      "id": "module-config",
-      "type": "text",
-      "x": 30,
-      "y": 510,
-      "width": 410,
-      "height": 165,
-      "color": "5",
-      "text": "**Module / Repo Config (`FeModuleConfig`)**\nPure JSON (never TS config — avoids `__dirname` / exec risks). Holds `platform` pointer + dev metadata (`description`, `screenshots`, `mocks`, `tags`).\n- Defaults: `fe.json` or `.config/fe.json`\n- Custom / generated path: `--config <path>`\n- JSON Schemas to ship inside `@fe/core` (offline-portable)"
-    },
-    {
-      "id": "plugins-auth",
-      "type": "text",
-      "x": 30,
-      "y": 700,
-      "width": 410,
-      "height": 200,
-      "color": "5",
-      "text": "**Plugins, Hooks & Auth**\nBoth CLI and server are plugin-based. One standard `@fe/cli` (no org wrappers).\n- `requiredPlugins`: `bootstrap()` fails loudly if omitted\n- `release:before`: runs inside manifest lock before `write()`; throwing aborts atomically\n- `activate`: overridable for gradual rollout\n- `AuthProvider`: swappable (GitHub/git auth, Auth0, MS Identity, AWS, BYO); enforcement lives server-side"
-    },
-
-    {
-      "id": "grp-core",
-      "type": "group",
-      "label": "Core Runtime & Build Flow (7 Parts)",
-      "x": 510,
-      "y": 250,
-      "width": 660,
-      "height": 680,
-      "color": "4"
-    },
-    {
-      "id": "modules",
-      "type": "text",
-      "x": 540,
-      "y": 300,
-      "width": 280,
-      "height": 155,
-      "color": "4",
-      "text": "**1. Module (`@scope/fe-*`)**\nOne team's screen or SDK.\n- Exports `render(el, props) => cleanup` or functions/types\n- Lists sibling modules in `devDependencies` only (never bundled)"
-    },
-    {
-      "id": "source-store",
-      "type": "text",
-      "x": 860,
-      "y": 300,
-      "width": 280,
-      "height": 155,
-      "color": "4",
-      "text": "**2. Source Store (`SourceStorage`)**\nSaves immutable published TypeScript source.\n- Local `sources/` today\n- Pluggable for GitHub tags / S3 / R2"
-    },
-    {
-      "id": "build-server",
-      "type": "text",
-      "x": 860,
-      "y": 495,
-      "width": 280,
-      "height": 200,
-      "color": "3",
-      "text": "**3. Build Server (`@fe/compiler` JIT)**\nCompiles TS to browser ESM on first request; CDN caches repeats.\n- Route: `/bundle/<profile>/<slug>/<ver>/<file>`\n- In-flight dedup: 100 cold requests = 1 compile\n- `allowedVersions`: refuses unregistered versions"
-    },
-    {
-      "id": "platform-manifest",
-      "type": "text",
-      "x": 540,
-      "y": 495,
-      "width": 280,
-      "height": 200,
-      "color": "4",
-      "text": "**4. Platform (`platform.json`)**\nAuthoritative list of published versions (`url`, `deps`) and live `routes`.\n- `Provenance` on previews & releases: `{ platform, configHash, inputHash, target, profile, actor }`"
-    },
-    {
-      "id": "host-app",
-      "type": "text",
-      "x": 540,
-      "y": 735,
-      "width": 600,
-      "height": 165,
-      "color": "4",
-      "text": "**5. Host App & Browser Runtime (`@fe/runtime`)**\nReads `platform.json`, resolves transitive deps via `resolveDependencyGraph` (throws loudly on incompatible diamond semver ranges), injects `<script type=\"importmap\">`, imports module, calls `render()`. Zero proprietary loader.\n- **NATIVES** sits *on top* (optional layer for swappable sign-in, telemetry, feature flags)."
-    },
-
-    {
-      "id": "grp-delivery",
-      "type": "group",
-      "label": "Delivery, CLI & Demo",
-      "x": 1210,
-      "y": 250,
-      "width": 470,
-      "height": 680,
-      "color": "3"
-    },
-    {
-      "id": "profiles-targets",
-      "type": "text",
-      "x": 1240,
-      "y": 300,
-      "width": 410,
-      "height": 185,
-      "color": "3",
-      "text": "**Build Profiles != Deploy Targets**\nTwo independent axes in `FePlatformConfig`:\n- **Build profile:** *how* code compiles (`dev`, `prod-maps`, `prod`). Part of JIT cache key.\n- **Deploy target:** *where* it runs (`pr-preview`, `staging`, `prod`). Required: `registry`, `defaultProfile`. Optional extensions: `origin`, `storage`, `auth`, `rollout`, `telemetry`, `cdn`, `jitPlugins`."
-    },
-    {
-      "id": "cli-lifecycle",
-      "type": "text",
-      "x": 1240,
-      "y": 510,
-      "width": 410,
-      "height": 195,
-      "color": "3",
-      "text": "**CLI (`@fe/cli`) Lifecycle**\nFlags: `--platform`, `--config`, `--target`, `--profile`\n- `init` -> cache platform config\n- `dev` -> same JIT server path as prod\n- `check` -> typecheck + contract validator\n- `publish` -> immutable source upload\n- `preview` / `activate` / `rollback` -> release safety\n- `inspect` -> manifest declarations\n- Cut from long-term core: `fe build`, `fe new`, `fe link`"
-    },
-    {
-      "id": "demo-alacrium",
-      "type": "text",
-      "x": 1240,
-      "y": 730,
-      "width": 410,
-      "height": 170,
-      "color": "4",
-      "text": "**Live Site & Alacrium Repos**\n- `https://fe.frustrated.dev` (CF Pages, edge cached)\n- `/demo/` Ledgerline (`invoices`, `reports`, `alacrium-sdk`)\n- Real GitHub repos synced: `Alacrium-Technologies/{alacrium-platform,alacrium-host,alacrium-invoices,alacrium-reports}`\n- Machine guide: `/llms.txt`"
-    },
-
-    {
-      "id": "grp-pulse",
-      "type": "group",
-      "label": "Project Pulse (Status · Roadmap · Open Verdicts)",
-      "x": 0,
-      "y": 970,
-      "width": 1680,
-      "height": 295,
-      "color": "6"
+      "text": "**3 Basic Rules**\n- Publishing does NOT make a version live\n- Bare specifiers resolve via browser import maps\n- Published versions stay frozen; rollback repoints a route\n- `packages/*`: Bun-only, zero framework deps"
     },
     {
       "id": "works-today",
       "type": "text",
-      "x": 30,
-      "y": 1020,
-      "width": 520,
-      "height": 215,
+      "x": 1260,
+      "y": 10,
+      "width": 460,
+      "height": 205,
       "color": "4",
-      "text": "**Verified Today (36/36 tests · 5/5 typechecks)**\n- Semver conflict detection (`resolveDependencyGraph`)\n- `release:before` atomic gate + `requiredPlugins`\n- `FePlatformConfig`, `FeModuleConfig`, `Provenance`, `AuthProvider`\n- `--platform` URI + `init` + `.fe/platform.json` ETag (`304`)\n- `--config`, `--target`, `--profile` CLI flag parsing\n- `Provenance` persistence on previews & releases\n- Profile-separated JIT cache + in-flight dedup + `allowedVersions`\n- Live site + Ledgerline demo + synced Alacrium repos"
+      "text": "**Verified Today**\n- 36/36 tests pass · 5/5 typechecks green\n- Semver conflict checks (`resolveDependencyGraph`)\n- `release:before` atomic gate + `requiredPlugins`\n- `--platform` / `--config` / `--target` / `--profile` flags\n- In-flight JIT dedup + `allowedVersions`\n- Live site + Ledgerline demo + Alacrium repos"
     },
+
+    {
+      "id": "module-config",
+      "type": "text",
+      "x": 0,
+      "y": 310,
+      "width": 370,
+      "height": 175,
+      "color": "5",
+      "text": "**Module Config (`FeModuleConfig`)**\nPure JSON (no TS exec risks). Holds `platform` pointer + dev metadata.\n- Defaults: `fe.json` or `.config/fe.json`\n- Override: `--config <path>`\n- JSON Schema to ship in `@fe/core`"
+    },
+    {
+      "id": "platform-config",
+      "type": "text",
+      "x": 0,
+      "y": 580,
+      "width": 380,
+      "height": 205,
+      "color": "5",
+      "text": "**Platform Config (`FePlatformConfig`)**\nStrict central JSON owned by platform team.\n- `plugins`, `requiredPlugins`, `jitPlugins`\n- `buildProfiles`, `targets`, `overrides`\n- Located via `--platform <uri>` (`file`, `github:`, `https://`)\n- Cached in `.fe/platform.json` with `ETag` (`304`)"
+    },
+    {
+      "id": "plugins-auth",
+      "type": "text",
+      "x": 40,
+      "y": 890,
+      "width": 380,
+      "height": 205,
+      "color": "5",
+      "text": "**Plugins, Hooks & Auth**\nBoth CLI and server are plugin-based. One standard `@fe/cli`.\n- `requiredPlugins`: fails loudly if omitted\n- `release:before`: atomic gate before `write()`\n- `activate`: pluggable gradual rollout\n- `AuthProvider`: swappable (git auth, Auth0, MS, AWS)"
+    },
+
+    {
+      "id": "modules",
+      "type": "text",
+      "x": 520,
+      "y": 300,
+      "width": 310,
+      "height": 165,
+      "color": "4",
+      "text": "**Module (`@scope/fe-*`)**\nOne team's screen or SDK.\n- Exports `render(el, props) => cleanup`\n- Lists sibling modules in `devDependencies` only (never bundled)"
+    },
+    {
+      "id": "source-store",
+      "type": "text",
+      "x": 960,
+      "y": 300,
+      "width": 310,
+      "height": 165,
+      "color": "4",
+      "text": "**Source Store (`SourceStorage`)**\nImmutable published TypeScript source.\n- Local `sources/` today\n- Pluggable for GitHub tags / S3 / R2"
+    },
+    {
+      "id": "platform-manifest",
+      "type": "text",
+      "x": 520,
+      "y": 585,
+      "width": 330,
+      "height": 185,
+      "color": "4",
+      "text": "**Platform (`platform.json`)**\nAuthoritative versions (`url`, `deps`) and live `routes`.\n- `Provenance` on previews & releases: `platform`, `configHash`, `inputHash`, `target`, `profile`, `actor`"
+    },
+    {
+      "id": "build-server",
+      "type": "text",
+      "x": 960,
+      "y": 565,
+      "width": 340,
+      "height": 205,
+      "color": "3",
+      "text": "**Build Server (`@fe/compiler`)**\nCompiles TS to ESM on first request; CDN caches repeats.\n- Route: `/bundle/<profile>/<slug>/<ver>/<file>`\n- In-flight dedup: 100 cold hits = 1 compile\n- `allowedVersions`: rejects unregistered versions"
+    },
+    {
+      "id": "host-app",
+      "type": "text",
+      "x": 640,
+      "y": 890,
+      "width": 470,
+      "height": 195,
+      "color": "4",
+      "text": "**Host App & Runtime (`@fe/runtime`)**\nReads `platform.json`, resolves transitive deps via `resolveDependencyGraph` (throws on semver conflicts), injects `<script type=\"importmap\">`, mounts `render()`.\n- **NATIVES** sits *on top*: optional swappable sign-in, telemetry, feature flags."
+    },
+
+    {
+      "id": "profiles-targets",
+      "type": "text",
+      "x": 1410,
+      "y": 330,
+      "width": 380,
+      "height": 200,
+      "color": "3",
+      "text": "**Build Profiles != Deploy Targets**\nTwo independent axes:\n- **Build profile:** *how* code compiles (`dev`, `prod-maps`, `prod`). Part of JIT cache key.\n- **Deploy target:** *where* it runs (`pr-preview`, `staging`, `prod`). Minimal: `registry`, `defaultProfile`. Extends with `origin`, `storage`, `auth`, `rollout`, `telemetry`, `cdn`."
+    },
+    {
+      "id": "cli-lifecycle",
+      "type": "text",
+      "x": 1420,
+      "y": 620,
+      "width": 370,
+      "height": 205,
+      "color": "3",
+      "text": "**CLI (`@fe/cli`) Lifecycle**\nFlags: `--platform`, `--config`, `--target`, `--profile`\n- `init` -> cache platform config\n- `dev` -> same build server path as prod\n- `check` -> typecheck + contract validator\n- `publish`, `preview`, `activate`, `rollback`, `inspect`\n- Cut from core: `fe build`, `fe new`, `fe link`"
+    },
+    {
+      "id": "demo-alacrium",
+      "type": "text",
+      "x": 1280,
+      "y": 910,
+      "width": 460,
+      "height": 170,
+      "color": "4",
+      "text": "**Live Site & Alacrium Repos**\n- `https://fe.frustrated.dev` (CF Pages, cached)\n- `/demo/` Ledgerline (`invoices`, `reports`, `alacrium-sdk`)\n- Synced: `Alacrium-Technologies/{platform,host,invoices,reports}`\n- Agent guide: `/llms.txt`"
+    },
+
     {
       "id": "roadmap",
       "type": "text",
-      "x": 580,
-      "y": 1020,
-      "width": 520,
+      "x": 190,
+      "y": 1190,
+      "width": 560,
       "height": 215,
       "color": "6",
-      "text": "**Next Up (No timelines — order & parallel)**\n- **Stage 1:** JSON Schemas inside `@fe/core`, wire `Provenance` end-to-end into `preview`/`activate` CLI output, `fe.json` loader\n- **Stage 2:** Remove `fe build`/`fe new`/`fe link`, make `fe check` the validator, add live `.d.ts` cache in `fe dev`\n- **Stage 3:** Second `SourceStorage` (GitHub tags/S3), server `AuthProvider` enforcement, gradual-rollout `activate` plugin, multi-repo pilot\n- **Stage 4:** Target extensions (telemetry/CDN), NATIVES examples"
+      "text": "**Next Up (Order & Parallel)**\n- **Stage 1:** JSON Schemas in `@fe/core`, end-to-end `Provenance` in CLI output, `fe.json` loader\n- **Stage 2:** Remove `fe build`/`fe new`/`fe link`, `fe check` validator, `.d.ts` cache in `fe dev`\n- **Stage 3:** Second `SourceStorage` (GitHub tags/S3), server `AuthProvider` enforcement, rollout `activate` plugin, pilot\n- **Stage 4:** Target extensions (telemetry/CDN), NATIVES examples"
     },
     {
       "id": "open-items",
       "type": "text",
-      "x": 1130,
-      "y": 1020,
-      "width": 520,
+      "x": 910,
+      "y": 1190,
+      "width": 560,
       "height": 215,
       "color": "2",
-      "text": "**Open Verdicts (from review)**\n- **#1 CSS/globals:** baseline only; teams solve fully\n- **#2 Error boundaries:** docs + community plugins\n- **#3 Open-tab skew:** backwards-compat guideline\n- **#4 Bun upgrades:** call out; fall forward until measured\n- **#5 Compile storm:** SOLVED (dedup + `allowedVersions`)\n- **#6 Raw source leaks:** strict allowlist in `fe publish`\n- **#7 Source maps:** stay out of the way\n- **#8 Private `github:`:** reuse git auth\n- **Edge `fe serve`:** distributed workers + shared source store"
+      "text": "**Open Verdicts**\n- **#1 CSS/globals:** baseline only; teams solve fully\n- **#2 Error boundaries:** docs + community plugins\n- **#3 Open-tab skew:** backwards-compat guideline\n- **#4 Bun upgrades:** fall forward until measured\n- **#5 Compile storm:** SOLVED (dedup + `allowedVersions`)\n- **#6 Raw source leaks:** strict allowlist in `fe publish`\n- **#7 Source maps:** stay out of the way\n- **#8 Private `github:`:** reuse git auth · Edge `fe serve`"
     }
   ],
   "edges": [
-    { "id": "e1", "fromNode": "platform-config", "fromSide": "right", "toNode": "modules", "toSide": "left", "color": "5", "label": "governs" },
+    { "id": "e1", "fromNode": "module-config", "fromSide": "bottom", "toNode": "platform-config", "toSide": "top", "color": "5", "label": "points to" },
     { "id": "e2", "fromNode": "platform-config", "fromSide": "bottom", "toNode": "plugins-auth", "toSide": "top", "color": "5", "label": "requires" },
-    { "id": "e3", "fromNode": "module-config", "fromSide": "top", "toNode": "platform-config", "toSide": "bottom", "color": "5", "label": "points to" },
-    { "id": "e4", "fromNode": "plugins-auth", "fromSide": "right", "toNode": "platform-manifest", "toSide": "left", "color": "5", "label": "release:before" },
-    { "id": "e5", "fromNode": "modules", "fromSide": "right", "toNode": "source-store", "toSide": "left", "color": "4", "label": "fe publish (TS)" },
+    { "id": "e3", "fromNode": "platform-config", "fromSide": "right", "toNode": "platform-manifest", "toSide": "left", "color": "5", "label": "governs" },
+    { "id": "e4", "fromNode": "plugins-auth", "fromSide": "right", "toNode": "platform-manifest", "toSide": "bottom", "color": "5", "label": "release:before" },
+    { "id": "e5", "fromNode": "modules", "fromSide": "right", "toNode": "source-store", "toSide": "left", "color": "4", "label": "fe publish" },
     { "id": "e6", "fromNode": "source-store", "fromSide": "bottom", "toNode": "build-server", "toSide": "top", "color": "3", "label": "cold fetch" },
     { "id": "e7", "fromNode": "platform-manifest", "fromSide": "right", "toNode": "build-server", "toSide": "left", "color": "4", "label": "allowedVersions" },
     { "id": "e8", "fromNode": "platform-manifest", "fromSide": "bottom", "toNode": "host-app", "toSide": "top", "color": "4", "label": "routes + deps" },
     { "id": "e9", "fromNode": "build-server", "fromSide": "bottom", "toNode": "host-app", "toSide": "top", "color": "3", "label": "cached ESM" },
     { "id": "e10", "fromNode": "profiles-targets", "fromSide": "left", "toNode": "build-server", "toSide": "right", "color": "3", "label": "profile key" },
-    { "id": "e11", "fromNode": "cli-lifecycle", "fromSide": "left", "toNode": "platform-manifest", "toSide": "right", "color": "3", "label": "preview/activate" },
+    { "id": "e11", "fromNode": "cli-lifecycle", "fromSide": "left", "toNode": "build-server", "toSide": "right", "color": "3", "label": "serve / dev" },
     { "id": "e12", "fromNode": "demo-alacrium", "fromSide": "left", "toNode": "host-app", "toSide": "right", "color": "4", "label": "live proof" }
   ]
 }
