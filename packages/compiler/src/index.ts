@@ -72,10 +72,35 @@ export interface JITBundlerOptions {
   jitPlugins?: JitPlugin[];
   buildProfiles?: Record<string, BuildProfile>;
   allowedVersions?: (slug: string, version: string) => boolean | Promise<boolean>;
+  resolvePreloadUrls?: (slug: string, version: string) => string[] | Promise<string[]>;
   maxConcurrentCompiles?: number;
 }
 
-type CacheEntry = { js: string };
+type CacheEntry = { js: string; etag: string; bunVersion: string; jitPluginNames: string[] };
+
+function hashHex(input: string): string {
+  return new Bun.CryptoHasher("sha256").update(input).digest("hex").slice(0, 16);
+}
+
+function buildBundleHeaders(etag: string, bunVersion: string, jitPluginNames: string[], preloadUrls: string[]): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/javascript",
+    "Cache-Control": "public, max-age=60, s-maxage=86400",
+    ETag: `"${etag}"`,
+    "X-Fe-Bun-Version": bunVersion,
+    "X-Fe-Jit-Plugins": jitPluginNames.join(",") || "none",
+  };
+  if (preloadUrls.length > 0) {
+    headers.Link = preloadUrls.map((u) => `<${u}>; rel=modulepreload`).join(", ");
+  }
+  return headers;
+}
+
+function matchesEtag(req: Request, etag: string): boolean {
+  const inm = req.headers.get("if-none-match");
+  if (!inm) return false;
+  return inm.trim() === "*" || inm.split(",").map((s) => s.trim()).includes(`"${etag}"`);
+}
 
 function createLimiter(max: number) {
   let active = 0;
@@ -104,6 +129,7 @@ async function jitHandle(
   jitPlugins: JitPlugin[],
   buildProfiles: Record<string, BuildProfile>,
   allowedVersions?: (slug: string, version: string) => boolean | Promise<boolean>,
+  resolvePreloadUrls?: (slug: string, version: string) => string[] | Promise<string[]>,
 ): Promise<Response | null> {
   const url = new URL(req.url);
   const profileMatch = url.pathname.match(/^\/bundle\/([^/]+)\/([^/]+)\/([^/]+)\/(.+)$/);
@@ -127,23 +153,29 @@ async function jitHandle(
 
   const cacheKey = profileName ? `${profileName}:${slug}@${version}/${filePath}` : `${slug}@${version}/${filePath}`;
 
+  const preloadUrls = resolvePreloadUrls ? await resolvePreloadUrls(slug, version) : [];
   const cached = cache.get(cacheKey);
   if (cached) {
-    return new Response(cached.js, {
-      headers: {
-        "Content-Type": "application/javascript",
-        "Cache-Control": "public, max-age=31536000, immutable",
-      },
-    });
+    const headers = buildBundleHeaders(cached.etag, cached.bunVersion, cached.jitPluginNames, preloadUrls);
+    if (matchesEtag(req, cached.etag)) return new Response(null, { status: 304, headers });
+    return new Response(cached.js, { headers });
   }
 
   const pending = inFlight.get(cacheKey);
-  if (pending) return (await pending).clone();
+  if (pending) {
+    const res = (await pending).clone();
+    const etag = res.headers.get("etag")?.replace(/^"|"$/g, "");
+    if (etag && matchesEtag(req, etag)) return new Response(null, { status: 304, headers: res.headers });
+    return res;
+  }
 
-  const task = limit(() => compileForRequest(storage, cache, cacheKey, slug, version, filePath, external, jitPlugins, profile));
+  const task = limit(() => compileForRequest(storage, cache, cacheKey, slug, version, filePath, external, jitPlugins, profileName, profile, preloadUrls));
   inFlight.set(cacheKey, task);
   try {
-    return (await task).clone();
+    const res = (await task).clone();
+    const etag = res.headers.get("etag")?.replace(/^"|"$/g, "");
+    if (etag && matchesEtag(req, etag)) return new Response(null, { status: 304, headers: res.headers });
+    return res;
   } finally {
     inFlight.delete(cacheKey);
   }
@@ -158,20 +190,25 @@ async function compileForRequest(
   filePath: string,
   external: string[],
   jitPlugins: JitPlugin[],
+  profileName?: string,
   profile?: BuildProfile,
+  preloadUrls: string[] = [],
 ): Promise<Response> {
-  const allFiles = await storage.listFiles(slug, version);
+  const allFiles = (await storage.listFiles(slug, version)).slice().sort();
   if (allFiles.length === 0) {
     return new Response(`Source not found: ${slug}@${version}`, { status: 404 });
   }
 
   const tmpDir = `/tmp/fe-jit/${slug}/${version}`;
+  const sourceHasher = new Bun.CryptoHasher("sha256");
   for (const file of allFiles) {
     const src = await storage.fetchFile(slug, version, file);
     if (src === null) continue;
+    sourceHasher.update(file + "\0" + src + "\0");
     const dest = `${tmpDir}/${file}`;
     await Bun.write(dest, src);
   }
+  const sourceHash = sourceHasher.digest("hex").slice(0, 16);
 
   let plugins: unknown[] | undefined;
   if (jitPlugins.length > 0) {
@@ -208,21 +245,21 @@ async function compileForRequest(
   }
 
   const js = await output.text();
-  cache.set(cacheKey, { js });
+  const bunVersion = Bun.version;
+  const jitPluginNames = jitPlugins.map((p) => p.name ?? "unnamed");
+  const etag = hashHex(`${bunVersion}:${jitPluginNames.join(",")}:${profileName ?? ""}:${sourceHash}`);
+  cache.set(cacheKey, { js, etag, bunVersion, jitPluginNames });
 
   return new Response(js, {
-    headers: {
-      "Content-Type": "application/javascript",
-      "Cache-Control": "public, max-age=31536000, immutable",
-    },
+    headers: buildBundleHeaders(etag, bunVersion, jitPluginNames, preloadUrls),
   });
 }
 
 export function createJITBundler(options: JITBundlerOptions) {
-  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [], buildProfiles = {}, allowedVersions, maxConcurrentCompiles = 6 } = options;
+  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [], buildProfiles = {}, allowedVersions, resolvePreloadUrls, maxConcurrentCompiles = 6 } = options;
   const cache = new Map<string, CacheEntry>();
   const inFlight = new Map<string, Promise<Response>>();
   const limit = createLimiter(Math.max(1, maxConcurrentCompiles));
 
-  return { handle: (req: Request) => jitHandle(req, storage, cache, inFlight, limit, external, jitPlugins, buildProfiles, allowedVersions) };
+  return { handle: (req: Request) => jitHandle(req, storage, cache, inFlight, limit, external, jitPlugins, buildProfiles, allowedVersions, resolvePreloadUrls) };
 }

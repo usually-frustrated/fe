@@ -1,31 +1,33 @@
-import { join } from "path";
-import { existsSync, mkdirSync, cpSync } from "fs";
+import { dirname, join, resolve } from "path";
+import { existsSync, mkdirSync, mkdtempSync, cpSync, rmSync } from "fs";
+import { tmpdir } from "os";
 import type { Plugin, CliContext, Hooks, PackageVersion } from "@fe/core";
+import { BOM_FILENAME, completeBom, createPublishBom, writeBomFile } from "../bom";
 import { readPackageMeta, readFeDeps, slugFromSpecifier } from "../helpers";
+import { createProvenance } from "../provenance";
 
-/**
- * `fe publish <target>`
- *
- * Uploads the raw source of an MFE (its `src/` directory and `package.json`)
- * to the configured SourceStorage adapter. No compilation step.
- *
- * Pre-flight: verifies the source *can* compile before allowing the upload
- * so that broken code never reaches the JIT bundler.
- *
- * The JIT bundler in `@fe/runtime` will compile the source on first request
- * and cache the result. Organizations can swap the default local SourceStorage
- * for S3, Cloudflare R2, or any CDN-backed adapter via plugins.
- *
- * Future: auth / signing will be layered here without changing the interface.
- */
+function dependency(root: string, dir: string, name: string, range: string) {
+  if (/^\^?\d+\.\d+\.\d+$/.test(range)) return range;
+  const slug = slugFromSpecifier(name);
+  const paths = range.startsWith("file:") ? [resolve(dir, range.slice(5))] : [
+    join(dir, "node_modules", name), join(root, "node_modules", name),
+    join(dir, "..", slug), join(root, slug),
+  ];
+  for (const path of paths) {
+    if (!existsSync(join(path, "package.json"))) continue;
+    const meta = readPackageMeta(path);
+    if (meta.name === name) return "^" + meta.version;
+  }
+  throw new Error(`Cannot resolve ${name}@${range} for ${dir}`);
+}
 
 async function publish(ctx: CliContext, hooks: Hooks, target: string): Promise<void> {
   const dir = join(ctx.root, target);
   const srcDir = join(dir, "src");
   const pkgJsonPath = join(dir, "package.json");
 
-  // --- Pre-flight: ensure the source compiles without errors ---
-  console.log(`[fe publish] Pre-flight type-check for ${target}...`);
+  const declared = readFeDeps(dir);
+  console.log(`[fe publish] Pre-flight build for ${target}...`);
 
   // Try .ts then .tsx for the entry point
   let entryFile = join(srcDir, "index.ts");
@@ -35,10 +37,9 @@ async function publish(ctx: CliContext, hooks: Hooks, target: string): Promise<v
 
   const dryRun = await ctx.adapters.builder.build({
     entrypoints: [entryFile],
-    outdir: "/dev/null",
     format: "esm",
     target: "browser",
-    external: [],
+    external: Object.keys(declared),
   });
   if (!dryRun.success) {
     console.error(`[fe publish] Pre-flight failed — fix build errors before publishing.`);
@@ -49,41 +50,53 @@ async function publish(ctx: CliContext, hooks: Hooks, target: string): Promise<v
   const { name, version } = readPackageMeta(dir);
   const slug = slugFromSpecifier(name);
 
-  // --- Assemble source for upload (src/ content + package.json) ---
-  // We use a temporary directory to flatten the structure for the JIT bundler
-  const tmpDir = join(process.env.TEMP || "/tmp", `fe-publish-${slug}-${Date.now()}`);
-  mkdirSync(tmpDir, { recursive: true });
-  cpSync(srcDir, tmpDir, { recursive: true });
-  cpSync(pkgJsonPath, join(tmpDir, "package.json"));
-
-  const storedBase = await ctx.adapters.sourceStorage.upload(slug, version, tmpDir);
-
-  // The URL registered in the manifest points to the JIT bundler route.
+  const deps = Object.fromEntries(Object.entries(declared).map(([key, range]) =>
+    [key, dependency(ctx.root, dir, key, range)]));
   const ext = entryFile.endsWith(".tsx") ? "tsx" : "ts";
   const bundleUrl = `/bundle/${slug}/${version}/index.${ext}`;
 
-  // --- Resolve fe() devDependencies for the manifest entry ---
-  const rawFeDeps = readFeDeps(dir);
-  const deps: Record<string, string> = {};
-  for (const depSpecifier of Object.keys(rawFeDeps)) {
-    const depSlug = slugFromSpecifier(depSpecifier);
-    const depDir = join(ctx.root, depSlug);
-    try {
-      const depMeta = readPackageMeta(depDir);
-      deps[depSpecifier] = `^${depMeta.version}`;
-    } catch {
-      console.warn(`  Warning: could not resolve version for ${depSpecifier}, skipping dep.`);
+  const bom = await createPublishBom(name, version, srcDir, deps);
+  const tmpDir = mkdtempSync(join(tmpdir(), "fe-publish-"));
+  let storedBase: string;
+  try {
+    writeBomFile(tmpDir, bom);
+    for (const file of bom.files) {
+      const dest = join(tmpDir, file.path);
+      mkdirSync(dirname(dest), { recursive: true });
+      cpSync(join(srcDir, file.path), dest);
     }
+    cpSync(pkgJsonPath, join(tmpDir, "package.json"));
+    storedBase = await ctx.adapters.sourceStorage.upload(slug, version, tmpDir);
+    const localDest = join(ctx.root, storedBase);
+    if (existsSync(join(localDest, BOM_FILENAME))) {
+      writeBomFile(localDest, completeBom(bom));
+    }
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true });
   }
-
   const entry: PackageVersion = { url: bundleUrl, deps };
   await ctx.adapters.manifest.registerPackage(name, version, entry);
+
+  const provenance = ctx.platform
+    ? await createProvenance({
+        platform: ctx.platform.uri,
+        platformConfig: ctx.platform.config,
+        sourceInput: { name, version, inputHash: bom.inputHash, deps },
+        jitPlugins: ctx.jitPlugins.map((p) => p.name ?? "unnamed"),
+        target: ctx.platform.target,
+        profile: ctx.platform.profile,
+      })
+    : undefined;
 
   console.log(`Published ${name}@${version}`);
   console.log(`Source stored at: ${storedBase}`);
   console.log(`Bundle route:     ${bundleUrl}`);
+  console.log(`BOM:              ${bom.files.length} files (${bom.inputHash})`);
+  if (provenance) {
+    console.log(`Provenance:       config=${provenance.configHash} input=${provenance.inputHash}`);
+  }
   console.log(`Deps: ${Object.keys(deps).length === 0 ? "(none)" : Object.keys(deps).join(", ")}`);
-  console.log(`\nRegistered in manifest. Update "routes" to activate for a path.`);
+  console.log(`\nPreview with: fe preview <path> ${name}@${version}`);
 }
 
 async function runPublish(ctx: CliContext, hooks: Hooks, args: string[]): Promise<void> {

@@ -55,6 +55,17 @@ export async function bootstrap(root: string, options?: BootstrapOptions): Promi
     },
     commands: new Map(),
     jitPlugins: [],
+    ...(loadedPlatform
+      ? {
+          platform: {
+            uri: loadedPlatform.uri,
+            config: loadedPlatform.config,
+            configHash: loadedPlatform.configHash,
+            ...(options?.target ? { target: options.target } : {}),
+            ...(options?.profile ? { profile: options.profile } : {}),
+          },
+        }
+      : {}),
   };
 
   const hooks = new Hooks();

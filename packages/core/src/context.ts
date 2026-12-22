@@ -1,5 +1,14 @@
 import type { ArtifactStorage, ManifestManager, Builder, ConfigProvider, SourceStorage } from "./adapters";
 import type { JitPlugin } from "./jit-plugin";
+import type { FePlatformConfig } from "./platform-schema";
+
+export interface PlatformRuntimeContext {
+  uri: string;
+  config: FePlatformConfig;
+  configHash: string;
+  target?: string;
+  profile?: string;
+}
 
 export interface CommandDef {
   name: string;
@@ -19,4 +28,5 @@ export interface CliContext {
   };
   commands: Map<string, CommandDef>;
   jitPlugins: JitPlugin[];
+  platform?: PlatformRuntimeContext;
 }
