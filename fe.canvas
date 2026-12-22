@@ -28,7 +28,7 @@
       "width": 460,
       "height": 205,
       "color": "4",
-      "text": "**Verified Today**\n- 36/36 tests pass · 5/5 typechecks green\n- Semver conflict checks (`resolveDependencyGraph`)\n- `release:before` atomic gate + `requiredPlugins`\n- `--platform` / `--config` / `--target` / `--profile` flags\n- In-flight JIT dedup + `allowedVersions`\n- Live site + Ledgerline demo + Alacrium repos"
+      "text": "**Verified Today (`c8b705a`)**\n- 38/38 tests · 5/5 typechecks · 6/6 Alacrium sim\n- BOM in `fe publish` + `Provenance` on releases\n- `ETag`/`304` + `Link: rel=modulepreload` in compiler\n- `fe new`/`fe link` cut · `sandbox/` removed\n- `antislop` fixes + `docs/DESIGN.md`\n- Live site + Ledgerline demo + 5 Alacrium repos"
     },
 
     {
@@ -90,7 +90,7 @@
       "width": 330,
       "height": 205,
       "color": "4",
-      "text": "**4 Responsibilities (split from `platform.json`)**\n- **Rules** (`fe.config.json`): plugins, profiles, targets, auth\n- **Deps** (`deps.json`): strict one-version policy for 3p + internal (no escape hatch)\n- **Catalog** (`catalog.json`): immutable BOM (`pending` -> files -> `complete`)\n- **Selection** (`selection.json`): what is live (swappable for GrowthBook / LaunchDarkly)"
+      "text": "**4 Responsibilities (split from `platform.json`)**\n- **Rules** (`fe.config.json`): plugins, profiles, targets, auth\n- **Deps** (`deps.json`): strict one-version for top-level + peers (no escape hatch, incl. `incubation`)\n- **Catalog** (`catalog.json`): immutable BOM (`pending` -> files -> `complete`)\n- **Routes** (`routes.json`): what is live (swappable for GrowthBook / LaunchDarkly)"
     },
     {
       "id": "build-server",
@@ -131,7 +131,7 @@
       "width": 370,
       "height": 205,
       "color": "3",
-      "text": "**CLI (`@fe/cli`) Lifecycle**\nFlags: `--platform`, `--config`, `--target`, `--profile`\n- `init` -> cache platform config\n- `dev` -> same build server path as prod\n- `check` -> typecheck + contract validator\n- `publish`, `preview`, `activate`, `rollback`, `inspect`\n- Cut from core: `fe build`, `fe new`, `fe link`"
+      "text": "**CLI (`@fe/cli`) Lifecycle**\nFlags: `--platform`, `--config`, `--target`, `--profile`\n- `init` -> cache platform config\n- `dev` -> same build server path as prod\n- `check` -> typecheck + contract validator\n- `publish`, `preview`, `activate`, `rollback`, `inspect`\n- Cut: `fe new`, `fe link` (done) · `fe build` (after host source-first)"
     },
     {
       "id": "demo-alacrium",
@@ -141,7 +141,7 @@
       "width": 460,
       "height": 170,
       "color": "4",
-      "text": "**Live Site & Alacrium Repos**\n- `https://fe.frustrated.dev` (CF Pages, cached)\n- `/demo/` Ledgerline (`invoices`, `reports`, `alacrium-sdk`)\n- Synced: `Alacrium-Technologies/{platform,host,invoices,reports}`\n- Agent guide: `/llms.txt`"
+      "text": "**Live Site & Alacrium Repos**\n- `https://fe.frustrated.dev` (CF Pages, cached)\n- `/demo/` Ledgerline (`invoices`, `reports`, `alacrium-sdk`)\n- Synced: `Alacrium-Technologies/{platform,host,invoices,reports,sdk}`\n- Agent guide: `/llms.txt` · Map: `/map/`"
     },
 
     {
@@ -152,7 +152,7 @@
       "width": 560,
       "height": 215,
       "color": "6",
-      "text": "**Next Up (Order & Parallel)**\n- **Stage 1:** JSON Schemas in `@fe/core`, end-to-end `Provenance` in CLI output, `fe.json` loader\n- **Stage 2:** Remove `fe build`/`fe new`/`fe link`, `fe check` validator, `.d.ts` cache in `fe dev`\n- **Stage 3:** Second `SourceStorage` (GitHub tags/S3), server `AuthProvider` enforcement, rollout `activate` plugin, pilot\n- **Stage 4:** Target extensions (telemetry/CDN), NATIVES examples"
+      "text": "**Next Up (Order & Parallel)**\n- **Stage 1:** DONE (schemas, `fe.json`, BOM, `Provenance`, `ETag`/`modulepreload`)\n- **Stage 2:** Host app source-first + cut `fe build`, `fe check` validator, `.d.ts` cache in `fe dev`\n- **Stage 3:** Remote `SourceStorage` (GitHub/S3/R2), server `AuthProvider`, rollout `activate` plugin, pilot\n- **Stage 4:** Module phases, pluggable per-chunk vendor bundler, legacy target adapter, reporting (#23), NATIVES"
     },
     {
       "id": "open-items",
@@ -162,7 +162,7 @@
       "width": 560,
       "height": 225,
       "color": "2",
-      "text": "**Locked Decisions & Open Verdicts**\n- **One-version policy (#17/#21):** deliberate lockstep accountability > Jira tickets\n- **Bundle cache (#18/#21):** clean URL + short browser `max-age` + `ETag` + long CDN `s-maxage`\n- **Compile cap (#19):** DONE (dedup + `maxConcurrentCompiles`)\n- **Waterfalls (#20):** HTTP `Link: rel=modulepreload` / `103 Early Hints`\n- **#1 CSS / #2 Errors / #3 Skew / #7 Maps:** stay minimal; teams own edge cases\n- **#6 Publish BOM:** `pending` -> files -> `complete` (`.env` skipped)"
+      "text": "**Locked Decisions & Open Verdicts**\n- **#22 Single instance:** free from canonical URLs + one-version\n- **#23 Reporting (open):** non-blocking dup transitive dep analysis\n- **#24 Deps & delivery:** top-level + peers one-version (incl. `incubation`), explicit subpaths, pluggable per-chunk vendor bundler, `103` + `200` `modulepreload`, legacy target adapter\n- **Phases:** `incubation`, `stable`, `deprecating`, `obsolete`\n- **#6 BOM:** `pending` -> files -> `complete` (`.env` skipped)"
     }
   ],
   "edges": [

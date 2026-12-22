@@ -21,13 +21,13 @@
 <text x="54" y="112.5" font-size="12" font-weight="400" fill="#1e293b">  route</text>
 <text x="54" y="129" font-size="12" font-weight="400" fill="#1e293b">- packages/*: Bun-only, zero framework deps</text>
 <rect x="1260" y="10" width="460" height="205" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
-<text x="1274" y="34" font-size="13.5" font-weight="700" fill="#14532d">Verified Today</text>
-<text x="1274" y="53" font-size="12" font-weight="400" fill="#1e293b">- 36/36 tests pass · 5/5 typechecks green</text>
-<text x="1274" y="69.5" font-size="12" font-weight="400" fill="#1e293b">- Semver conflict checks (resolveDependencyGraph)</text>
-<text x="1274" y="86" font-size="12" font-weight="400" fill="#1e293b">- release:before atomic gate + requiredPlugins</text>
-<text x="1274" y="102.5" font-size="12" font-weight="400" fill="#1e293b">- --platform / --config / --target / --profile flags</text>
-<text x="1274" y="119" font-size="12" font-weight="400" fill="#1e293b">- In-flight JIT dedup + allowedVersions</text>
-<text x="1274" y="135.5" font-size="12" font-weight="400" fill="#1e293b">- Live site + Ledgerline demo + Alacrium repos</text>
+<text x="1274" y="34" font-size="13.5" font-weight="700" fill="#14532d">Verified Today (c8b705a)</text>
+<text x="1274" y="53" font-size="12" font-weight="400" fill="#1e293b">- 38/38 tests · 5/5 typechecks · 6/6 Alacrium sim</text>
+<text x="1274" y="69.5" font-size="12" font-weight="400" fill="#1e293b">- BOM in fe publish + Provenance on releases</text>
+<text x="1274" y="86" font-size="12" font-weight="400" fill="#1e293b">- ETag/304 + Link: rel=modulepreload in compiler</text>
+<text x="1274" y="102.5" font-size="12" font-weight="400" fill="#1e293b">- fe new/fe link cut · sandbox/ removed</text>
+<text x="1274" y="119" font-size="12" font-weight="400" fill="#1e293b">- antislop fixes + docs/DESIGN.md</text>
+<text x="1274" y="135.5" font-size="12" font-weight="400" fill="#1e293b">- Live site + Ledgerline demo + 5 Alacrium repos</text>
 <rect x="0" y="310" width="370" height="175" rx="10" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
 <text x="14" y="334" font-size="13.5" font-weight="700" fill="#164e63">Module Config (FeModuleConfig)</text>
 <text x="14" y="353" font-size="12" font-weight="400" fill="#1e293b">Pure JSON (no TS exec risks). Holds platform</text>
@@ -67,12 +67,13 @@
 <text x="534" y="628" font-size="13.5" font-weight="700" fill="#14532d">platform.json)</text>
 <text x="534" y="647" font-size="12" font-weight="400" fill="#1e293b">- Rules (fe.config.json): plugins, profiles,</text>
 <text x="534" y="663.5" font-size="12" font-weight="400" fill="#1e293b">  targets, auth</text>
-<text x="534" y="680" font-size="12" font-weight="400" fill="#1e293b">- Deps (deps.json): strict one-version policy</text>
-<text x="534" y="696.5" font-size="12" font-weight="400" fill="#1e293b">  for 3p + internal (no escape hatch)</text>
-<text x="534" y="713" font-size="12" font-weight="400" fill="#1e293b">- Catalog (catalog.json): immutable BOM</text>
-<text x="534" y="729.5" font-size="12" font-weight="400" fill="#1e293b">  (pending -&gt; files -&gt; complete)</text>
-<text x="534" y="746" font-size="12" font-weight="400" fill="#1e293b">- Selection (selection.json): what is live</text>
-<text x="534" y="762.5" font-size="12" font-weight="400" fill="#1e293b">  (swappable for GrowthBook / LaunchDarkly)</text>
+<text x="534" y="680" font-size="12" font-weight="400" fill="#1e293b">- Deps (deps.json): strict one-version for</text>
+<text x="534" y="696.5" font-size="12" font-weight="400" fill="#1e293b">  top-level + peers (no escape hatch, incl.</text>
+<text x="534" y="713" font-size="12" font-weight="400" fill="#1e293b">  incubation)</text>
+<text x="534" y="729.5" font-size="12" font-weight="400" fill="#1e293b">- Catalog (catalog.json): immutable BOM</text>
+<text x="534" y="746" font-size="12" font-weight="400" fill="#1e293b">  (pending -&gt; files -&gt; complete)</text>
+<text x="534" y="762.5" font-size="12" font-weight="400" fill="#1e293b">- Routes (routes.json): what is live</text>
+<text x="534" y="779" font-size="12" font-weight="400" fill="#1e293b">  (swappable for GrowthBook / LaunchDarkly)</text>
 <rect x="960" y="565" width="340" height="225" rx="10" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
 <text x="974" y="589" font-size="13.5" font-weight="700" fill="#713f12">Build Server (@fe/compiler)</text>
 <text x="974" y="608" font-size="12" font-weight="400" fill="#1e293b">Clean URL:</text>
@@ -109,32 +110,33 @@
 <text x="1434" y="696" font-size="12" font-weight="400" fill="#1e293b">- dev -&gt; same build server path as prod</text>
 <text x="1434" y="712.5" font-size="12" font-weight="400" fill="#1e293b">- check -&gt; typecheck + contract validator</text>
 <text x="1434" y="729" font-size="12" font-weight="400" fill="#1e293b">- publish, preview, activate, rollback, inspect</text>
-<text x="1434" y="745.5" font-size="12" font-weight="400" fill="#1e293b">- Cut from core: fe build, fe new, fe link</text>
+<text x="1434" y="745.5" font-size="12" font-weight="400" fill="#1e293b">- Cut: fe new, fe link (done) · fe build (after</text>
+<text x="1434" y="762" font-size="12" font-weight="400" fill="#1e293b">  host source-first)</text>
 <rect x="1280" y="910" width="460" height="170" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
 <text x="1294" y="934" font-size="13.5" font-weight="700" fill="#14532d">Live Site &amp; Alacrium Repos</text>
 <text x="1294" y="953" font-size="12" font-weight="400" fill="#1e293b">- https://fe.frustrated.dev (CF Pages, cached)</text>
 <text x="1294" y="969.5" font-size="12" font-weight="400" fill="#1e293b">- /demo/ Ledgerline (invoices, reports, alacrium-sdk)</text>
-<text x="1294" y="986" font-size="12" font-weight="400" fill="#1e293b">- Synced: Alacrium-Technologies/{platform,host,invoices,reports}</text>
-<text x="1294" y="1002.5" font-size="12" font-weight="400" fill="#1e293b">- Agent guide: /llms.txt</text>
+<text x="1294" y="986" font-size="12" font-weight="400" fill="#1e293b">- Synced:</text>
+<text x="1294" y="1002.5" font-size="12" font-weight="400" fill="#1e293b">  Alacrium-Technologies/{platform,host,invoices,reports,sdk}</text>
+<text x="1294" y="1019" font-size="12" font-weight="400" fill="#1e293b">- Agent guide: /llms.txt · Map: /map/</text>
 <rect x="190" y="1190" width="560" height="215" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
 <text x="204" y="1214" font-size="13.5" font-weight="700" fill="#4c1d95">Next Up (Order &amp; Parallel)</text>
-<text x="204" y="1233" font-size="12" font-weight="400" fill="#1e293b">- Stage 1: JSON Schemas in @fe/core, end-to-end Provenance in CLI output,</text>
-<text x="204" y="1249.5" font-size="12" font-weight="400" fill="#1e293b">  fe.json loader</text>
-<text x="204" y="1266" font-size="12" font-weight="400" fill="#1e293b">- Stage 2: Remove fe build/fe new/fe link, fe check validator, .d.ts cache in</text>
-<text x="204" y="1282.5" font-size="12" font-weight="400" fill="#1e293b">  fe dev</text>
-<text x="204" y="1299" font-size="12" font-weight="400" fill="#1e293b">- Stage 3: Second SourceStorage (GitHub tags/S3), server AuthProvider</text>
-<text x="204" y="1315.5" font-size="12" font-weight="400" fill="#1e293b">  enforcement, rollout activate plugin, pilot</text>
-<text x="204" y="1332" font-size="12" font-weight="400" fill="#1e293b">- Stage 4: Target extensions (telemetry/CDN), NATIVES examples</text>
+<text x="204" y="1233" font-size="12" font-weight="400" fill="#1e293b">- Stage 1: DONE (schemas, fe.json, BOM, Provenance, ETag/modulepreload)</text>
+<text x="204" y="1249.5" font-size="12" font-weight="400" fill="#1e293b">- Stage 2: Host app source-first + cut fe build, fe check validator, .d.ts</text>
+<text x="204" y="1266" font-size="12" font-weight="400" fill="#1e293b">  cache in fe dev</text>
+<text x="204" y="1282.5" font-size="12" font-weight="400" fill="#1e293b">- Stage 3: Remote SourceStorage (GitHub/S3/R2), server AuthProvider, rollout</text>
+<text x="204" y="1299" font-size="12" font-weight="400" fill="#1e293b">  activate plugin, pilot</text>
+<text x="204" y="1315.5" font-size="12" font-weight="400" fill="#1e293b">- Stage 4: Module phases, pluggable per-chunk vendor bundler, legacy target</text>
+<text x="204" y="1332" font-size="12" font-weight="400" fill="#1e293b">  adapter, reporting (#23), NATIVES</text>
 <rect x="910" y="1190" width="560" height="225" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
 <text x="924" y="1214" font-size="13.5" font-weight="700" fill="#7c2d12">Locked Decisions &amp; Open Verdicts</text>
-<text x="924" y="1233" font-size="12" font-weight="400" fill="#1e293b">- One-version policy (#17/#21): deliberate lockstep accountability &gt; Jira</text>
-<text x="924" y="1249.5" font-size="12" font-weight="400" fill="#1e293b">  tickets</text>
-<text x="924" y="1266" font-size="12" font-weight="400" fill="#1e293b">- Bundle cache (#18/#21): clean URL + short browser max-age + ETag + long CDN</text>
-<text x="924" y="1282.5" font-size="12" font-weight="400" fill="#1e293b">  s-maxage</text>
-<text x="924" y="1299" font-size="12" font-weight="400" fill="#1e293b">- Compile cap (#19): DONE (dedup + maxConcurrentCompiles)</text>
-<text x="924" y="1315.5" font-size="12" font-weight="400" fill="#1e293b">- Waterfalls (#20): HTTP Link: rel=modulepreload / 103 Early Hints</text>
-<text x="924" y="1332" font-size="12" font-weight="400" fill="#1e293b">- #1 CSS / #2 Errors / #3 Skew / #7 Maps: stay minimal; teams own edge cases</text>
-<text x="924" y="1348.5" font-size="12" font-weight="400" fill="#1e293b">- #6 Publish BOM: pending -&gt; files -&gt; complete (.env skipped)</text>
+<text x="924" y="1233" font-size="12" font-weight="400" fill="#1e293b">- #22 Single instance: free from canonical URLs + one-version</text>
+<text x="924" y="1249.5" font-size="12" font-weight="400" fill="#1e293b">- #23 Reporting (open): non-blocking dup transitive dep analysis</text>
+<text x="924" y="1266" font-size="12" font-weight="400" fill="#1e293b">- #24 Deps &amp; delivery: top-level + peers one-version (incl. incubation),</text>
+<text x="924" y="1282.5" font-size="12" font-weight="400" fill="#1e293b">  explicit subpaths, pluggable per-chunk vendor bundler, 103 + 200</text>
+<text x="924" y="1299" font-size="12" font-weight="400" fill="#1e293b">  modulepreload, legacy target adapter</text>
+<text x="924" y="1315.5" font-size="12" font-weight="400" fill="#1e293b">- Phases: incubation, stable, deprecating, obsolete</text>
+<text x="924" y="1332" font-size="12" font-weight="400" fill="#1e293b">- #6 BOM: pending -&gt; files -&gt; complete (.env skipped)</text>
 <line x1="185" y1="485" x2="190" y2="580" stroke="#0891b2" stroke-width="1.8" marker-end="url(#arr-5)"/>
 <rect x="153.7" y="522.5" width="67.6" height="18" rx="4" fill="#fcfcf9" stroke="#0891b2" stroke-width="0.8"/>
 <text x="187.5" y="535.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#164e63">points to</text>
