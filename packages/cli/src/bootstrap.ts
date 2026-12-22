@@ -12,15 +12,13 @@ import { createLocalSourceStorage } from "./adapters/local-source-storage";
 import { adminPlugin } from "./plugins/admin";
 import { publishPlugin } from "./plugins/publish";
 import { devPlugin } from "./plugins/dev";
-import { linkPlugin } from "./plugins/link";
 import { deploymentPlugin } from "./plugins/deployment";
 import { servePlugin } from "./plugins/serve";
 import { checkPlugin } from "./plugins/check";
 import { inspectPlugin } from "./plugins/inspect";
-import { newPlugin } from "./plugins/new";
 import { loadPlatformConfig } from "./platform-cache";
 
-const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, linkPlugin, adminPlugin, publishPlugin, checkPlugin, inspectPlugin, newPlugin, deploymentPlugin];
+const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, adminPlugin, publishPlugin, checkPlugin, inspectPlugin, deploymentPlugin];
 
 export interface BootstrapOptions {
   platformUri?: string;

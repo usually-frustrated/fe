@@ -56,11 +56,6 @@ export function extractCliFlags(argv: string[]): ParsedCliFlags {
   return flags;
 }
 
-export function extractPlatformFlag(argv: string[]): { platformUri?: string; rest: string[] } {
-  const { platformUri, rest } = extractCliFlags(argv);
-  return { platformUri, rest };
-}
-
 export function readCachedPlatform(root: string): CachedPlatform | null {
   const file = join(root, PLATFORM_CACHE_REL);
   if (!existsSync(file)) return null;

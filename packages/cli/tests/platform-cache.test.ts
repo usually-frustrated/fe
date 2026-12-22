@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { bootstrap } from "../src/bootstrap";
 import {
   extractCliFlags,
-  extractPlatformFlag,
+
   initPlatformCache,
   loadPlatformConfig,
   PLATFORM_CACHE_REL,
@@ -19,23 +19,23 @@ function withTempDir(fn: (root: string) => Promise<void> | void) {
 
 describe("extractPlatformFlag", () => {
   test("parses --platform <uri> and --platform=<uri> anywhere in argv", () => {
-    expect(extractPlatformFlag(["--platform", "github:acme/fe", "init"])).toEqual({
+    expect(extractCliFlags(["--platform", "github:acme/fe", "init"])).toEqual({
       platformUri: "github:acme/fe",
       rest: ["init"],
     });
-    expect(extractPlatformFlag(["inspect", "--platform=https://fe.acme.com/platform"])).toEqual({
+    expect(extractCliFlags(["inspect", "--platform=https://fe.acme.com/platform"])).toEqual({
       platformUri: "https://fe.acme.com/platform",
       rest: ["inspect"],
     });
-    expect(extractPlatformFlag(["inspect", "--json"])).toEqual({
+    expect(extractCliFlags(["inspect", "--json"])).toEqual({
       platformUri: undefined,
       rest: ["inspect", "--json"],
     });
   });
 
   test("rejects missing value", () => {
-    expect(() => extractPlatformFlag(["--platform"])).toThrow("Missing value");
-    expect(() => extractPlatformFlag(["--platform="])).toThrow("Missing value");
+    expect(() => extractCliFlags(["--platform"])).toThrow("Missing value");
+    expect(() => extractCliFlags(["--platform="])).toThrow("Missing value");
     expect(() => extractCliFlags(["--target"])).toThrow("Missing value");
     expect(() => extractCliFlags(["--profile="])).toThrow("Missing value");
     expect(() => extractCliFlags(["--config"])).toThrow("Missing value");

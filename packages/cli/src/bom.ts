@@ -20,11 +20,8 @@ export interface PublishBom {
 
 export const BOM_FILENAME = "bom.json";
 
-async function sha256Hex(content: Buffer): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new Uint8Array(content));
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+function sha256Hex(content: Buffer): string {
+  return new Bun.CryptoHasher("sha256").update(content).digest("hex");
 }
 
 function walkFiles(dir: string, root: string, out: string[] = []): string[] {
@@ -46,7 +43,7 @@ export async function createPublishBom(
   const relPaths = walkFiles(srcDir, srcDir);
   const files: BomFileEntry[] = [];
   for (const path of relPaths) {
-    files.push({ path, sha256: await sha256Hex(readFileSync(join(srcDir, path))) });
+    files.push({ path, sha256: sha256Hex(readFileSync(join(srcDir, path))) });
   }
   const inputHash = await computeHash({ name, version, files, deps });
   return {

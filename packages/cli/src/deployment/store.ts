@@ -2,6 +2,7 @@ import type { CliContext, Hooks, PlatformConfig, Provenance } from "@fe/core";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compose, dependencies, snapshot } from "./compose";
+import { stableStringify } from "../provenance";
 import { withManifestLock } from "./lock";
 
 interface Preview {
@@ -13,15 +14,8 @@ interface Preview {
 
 const folder = (ctx: CliContext) => join(ctx.root, ".fe", "deployments");
 
-function ordered(value: unknown) {
-  return JSON.stringify(value, (_, item) => {
-    if (!item || typeof item !== "object" || Array.isArray(item)) return item;
-    return Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]]));
-  });
-}
-
 function fingerprint(config: PlatformConfig, revision?: string) {
-  return new Bun.CryptoHasher("sha256").update(ordered([revision, config])).digest("hex");
+  return new Bun.CryptoHasher("sha256").update(stableStringify([revision, config])).digest("hex");
 }
 
 export async function current(ctx: CliContext) {
@@ -76,7 +70,7 @@ export async function change(ctx: CliContext, action: "activate" | "rollback", v
       const source = { ...registry, release: { dependencies: previous.dependencies } };
       config = compose(active, route, previous.target ?? undefined, source);
       const restored = prior(config, route);
-      if (ordered(restored) !== ordered(previous)) {
+      if (stableStringify(restored) !== stableStringify(previous)) {
         throw new Error("Conflicting dependencies for " + route);
       }
     }
