@@ -7,6 +7,28 @@
   <link rel="icon" type="image/png" href="../favicon.png" />
   <link rel="stylesheet" href="../style.css" />
   <style>
+    :root {
+      --c1-bg: #fffafa; --c1-card: #ffffff; --c1-bd: #dc2626; --c1-tx: #7f1d1d;
+      --c2-bg: #fffaf5; --c2-card: #ffffff; --c2-bd: #ea580c; --c2-tx: #7c2d12;
+      --c3-bg: #fefdf5; --c3-card: #ffffff; --c3-bd: #ca8a04; --c3-tx: #713f12;
+      --c4-bg: #f6fef9; --c4-card: #ffffff; --c4-bd: #16a34a; --c4-tx: #14532d;
+      --c5-bg: #f4fcfd; --c5-card: #ffffff; --c5-bd: #0891b2; --c5-tx: #164e63;
+      --c6-bg: #fcf9ff; --c6-card: #ffffff; --c6-bd: #7c3aed; --c6-tx: #4c1d95;
+      --node-body: #1e293b;
+      --label-bg: #fcfcf9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --c1-bg: rgba(220,38,38,.07);  --c1-card: #181414; --c1-bd: #f87171; --c1-tx: #fca5a5;
+        --c2-bg: rgba(234,88,12,.07);  --c2-card: #191512; --c2-bd: #fb923c; --c2-tx: #fdba74;
+        --c3-bg: rgba(202,138,4,.07);  --c3-card: #191712; --c3-bd: #facc15; --c3-tx: #fde047;
+        --c4-bg: rgba(22,163,74,.07);  --c4-card: #121814; --c4-bd: #4ade80; --c4-tx: #86efac;
+        --c5-bg: rgba(8,145,178,.07);  --c5-card: #11181a; --c5-bd: #22d3ee; --c5-tx: #67e8f9;
+        --c6-bg: rgba(124,58,237,.08); --c6-card: #16131c; --c6-bd: #a78bfa; --c6-tx: #c4b5fd;
+        --node-body: #e5e5e2;
+        --label-bg: #0f0f0e;
+      }
+    }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px system-ui, sans-serif; display: flex; flex-direction: column; }
     .mast { border-bottom: 1px solid var(--rule); background: var(--bg); flex: none; }
@@ -18,15 +40,24 @@
     .mast-right .accent { color: var(--accent); }
     .toolbar { border-bottom: 1px solid var(--rule); background: var(--article-bg); flex: none; }
     .toolbar-inner { max-width: 1200px; margin: 0 auto; padding: .5rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
-    .controls { display: flex; gap: .4rem; align-items: center; }
+    .controls { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
     button, .pill { appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); padding: .32rem .65rem; font: 600 .78rem ui-monospace, monospace; border-radius: 5px; cursor: pointer; text-decoration: none; }
     button:hover, .pill:hover { border-color: var(--accent); color: var(--accent); }
     .zoom-readout { font: 600 .76rem ui-monospace, monospace; color: var(--mid); min-width: 3.4rem; text-align: center; }
     .hint { font-size: .78rem; color: var(--mid); }
-    .viewport { position: relative; flex: 1; overflow: hidden; cursor: grab; touch-action: none; background: radial-gradient(circle, var(--dot) 1px, transparent 1px) 0 0 / 20px 20px, var(--bg); }
+    .viewport { position: relative; flex: 1; overflow: hidden; cursor: grab; touch-action: none; background: radial-gradient(circle, var(--dot) 1px, transparent 1px) 0 0 / 22px 22px, var(--bg); }
     .viewport.dragging { cursor: grabbing; }
     .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
-    .stage img { display: block; max-width: none; pointer-events: none; user-select: none; border-radius: 10px; box-shadow: 0 12px 36px rgba(0,0,0,.08); }
+    .edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 3; }
+    .node-group { position: absolute; border-radius: 12px; border: 1.2px dashed; pointer-events: none; z-index: 1; }
+    .node-group > span { position: absolute; left: 16px; top: 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .node-card { position: absolute; border-radius: 10px; border: 1.6px solid; padding: 12px 14px; font-size: 12.2px; line-height: 1.42; color: var(--node-body); overflow: auto; cursor: move; z-index: 2; box-shadow: 0 6px 20px rgba(0,0,0,.14); user-select: none; }
+    .node-card.is-dragging { z-index: 10; box-shadow: 0 14px 36px rgba(0,0,0,.28); }
+    .node-card strong.title { display: block; font-size: 13.5px; margin-bottom: 6px; }
+    .node-card p { margin: 0 0 5px; }
+    .node-card ul { margin: 2px 0 0; padding-left: 16px; }
+    .node-card li { margin: 2px 0; }
+    .node-card code { font: .9em ui-monospace, monospace; background: color-mix(in srgb, var(--ink) 8%, transparent); padding: 0 3px; border-radius: 3px; }
   </style>
 </head>
 <body>
@@ -47,58 +78,180 @@
         <span id="zoom-val" class="zoom-readout">100%</span>
         <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
         <button id="fit" type="button">Fit</button>
-        <button id="reset" type="button">100%</button>
+        <button id="reset-pos" type="button">Reset layout</button>
       </div>
       <div class="controls">
-        <span class="hint">Drag to pan · Scroll to zoom</span>
-        <a class="pill" href="./fe.canvas" target="_blank" rel="noopener">fe.canvas (JSON) ↗</a>
+        <span class="hint">Drag any card to move · Drag background to pan · Scroll to zoom</span>
+        <button id="export-json" type="button">Export JSON</button>
+        <a class="pill" href="./fe.canvas" target="_blank" rel="noopener">fe.canvas ↗</a>
         <a class="pill" href="./fe.canvas.svg" target="_blank" rel="noopener">SVG ↗</a>
       </div>
     </div>
   </div>
-  <main id="viewport" class="viewport" aria-label="Interactive fe architecture canvas">
+  <main id="viewport" class="viewport" aria-label="Interactive fe JSON Canvas viewer">
     <div id="stage" class="stage">
-      <img id="map-img" src="./fe.canvas.svg" alt="fe 2D architecture map showing thesis, rules, config, plugins, 7 core parts, build profiles vs deploy targets, status, roadmap, and open verdicts" />
+      <svg id="edges" class="edges"></svg>
     </div>
   </main>
   <script>
     const vp = document.getElementById("viewport");
     const stage = document.getElementById("stage");
-    const img = document.getElementById("map-img");
+    const edgesSvg = document.getElementById("edges");
     const readout = document.getElementById("zoom-val");
-    let scale = 1, x = 0, y = 0;
 
-    function apply() {
-      stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    let doc = null, original = null;
+    const nodeEls = new Map();
+    let scale = 1, vx = 0, vy = 0;
+
+    const col = (c) => ["1","2","3","4","5","6"].includes(c) ? c : "4";
+
+    function inlineFmt(str) {
+      return str
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    }
+
+    function renderMd(text, colorVar) {
+      const lines = (text || "").split("\n");
+      let html = "", inList = false;
+      const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
+      lines.forEach((raw, i) => {
+        const t = raw.trim();
+        if (!t) { closeList(); return; }
+        if (i === 0 && t.startsWith("**") && t.endsWith("**")) {
+          closeList();
+          html += `<strong class="title" style="color:var(${colorVar})">${inlineFmt(t.slice(2, -2))}</strong>`;
+        } else if (t.startsWith("- ")) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${inlineFmt(t.slice(2))}</li>`;
+        } else {
+          closeList();
+          html += `<p>${inlineFmt(t)}</p>`;
+        }
+      });
+      closeList();
+      return html;
+    }
+
+    function anchor(n, side) {
+      if (side === "left") return [n.x, n.y + n.height / 2];
+      if (side === "right") return [n.x + n.width, n.y + n.height / 2];
+      if (side === "top") return [n.x + n.width / 2, n.y];
+      return [n.x + n.width / 2, n.y + n.height];
+    }
+
+    function drawEdges() {
+      const byId = new Map(doc.nodes.map((n) => [n.id, n]));
+      let svg = `<defs>` + ["1","2","3","4","5","6"].map((c) =>
+        `<marker id="arr-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 1 1 L 8 5 L 1 9" fill="none" stroke="var(--c${c}-bd)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>`
+      ).join("") + `</defs>`;
+      for (const e of doc.edges) {
+        const a = byId.get(e.fromNode), b = byId.get(e.toNode);
+        if (!a || !b) continue;
+        const [x1, y1] = anchor(a, e.fromSide);
+        const [x2, y2] = anchor(b, e.toSide);
+        const c = col(e.color);
+        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--c${c}-bd)" stroke-width="1.8" marker-end="url(#arr-${c})"/>`;
+        if (e.label) {
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+          const w = e.label.length * 6.4 + 12;
+          svg += `<rect x="${mx - w / 2}" y="${my - 10}" width="${w}" height="18" rx="4" fill="var(--label-bg)" stroke="var(--c${c}-bd)" stroke-width="0.9"/>`;
+          svg += `<text x="${mx}" y="${my + 3}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--c${c}-tx)">${e.label.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text>`;
+        }
+      }
+      edgesSvg.innerHTML = svg;
+    }
+
+    function applyView() {
+      stage.style.transform = `translate(${vx}px, ${vy}px) scale(${scale})`;
       readout.textContent = `${Math.round(scale * 100)}%`;
     }
 
     function fit() {
-      const vw = vp.clientWidth, vh = vp.clientHeight;
-      const iw = img.naturalWidth || 1760, ih = img.naturalHeight || 1345;
-      scale = Math.min((vw - 32) / iw, (vh - 32) / ih, 1);
-      x = (vw - iw * scale) / 2;
-      y = Math.max(16, (vh - ih * scale) / 2);
-      apply();
+      if (!doc) return;
+      const minX = Math.min(...doc.nodes.map((n) => n.x));
+      const minY = Math.min(...doc.nodes.map((n) => n.y));
+      const maxX = Math.max(...doc.nodes.map((n) => n.x + n.width));
+      const maxY = Math.max(...doc.nodes.map((n) => n.y + n.height));
+      const cw = maxX - minX, ch = maxY - minY;
+      scale = Math.min((vp.clientWidth - 40) / cw, (vp.clientHeight - 40) / ch, 1);
+      vx = (vp.clientWidth - cw * scale) / 2 - minX * scale;
+      vy = (vp.clientHeight - ch * scale) / 2 - minY * scale;
+      applyView();
+    }
+
+    function renderCanvas() {
+      stage.querySelectorAll(".node-group,.node-card").forEach((el) => el.remove());
+      nodeEls.clear();
+      for (const n of doc.nodes.filter((x) => x.type === "group")) {
+        const c = col(n.color);
+        const el = document.createElement("div");
+        el.className = "node-group";
+        el.style.cssText = `left:${n.x}px;top:${n.y}px;width:${n.width}px;height:${n.height}px;background:var(--c${c}-bg);border-color:var(--c${c}-bd)`;
+        const lbl = document.createElement("span");
+        lbl.textContent = n.label || "";
+        lbl.style.color = `var(--c${c}-tx)`;
+        el.appendChild(lbl);
+        stage.appendChild(el);
+      }
+      for (const n of doc.nodes.filter((x) => x.type === "text")) {
+        const c = col(n.color);
+        const el = document.createElement("article");
+        el.className = "node-card";
+        el.style.cssText = `left:${n.x}px;top:${n.y}px;width:${n.width}px;height:${n.height}px;background:var(--c${c}-card);border-color:var(--c${c}-bd)`;
+        el.innerHTML = renderMd(n.text, `--c${c}-tx`);
+        el.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          const sx = e.clientX, sy = e.clientY, ox = n.x, oy = n.y;
+          el.classList.add("is-dragging");
+          el.setPointerCapture(e.pointerId);
+          const onMove = (ev) => {
+            n.x = Math.round(ox + (ev.clientX - sx) / scale);
+            n.y = Math.round(oy + (ev.clientY - sy) / scale);
+            el.style.left = n.x + "px";
+            el.style.top = n.y + "px";
+            drawEdges();
+          };
+          const onUp = () => {
+            el.classList.remove("is-dragging");
+            el.removeEventListener("pointermove", onMove);
+            el.removeEventListener("pointerup", onUp);
+          };
+          el.addEventListener("pointermove", onMove);
+          el.addEventListener("pointerup", onUp);
+        });
+        stage.appendChild(el);
+        nodeEls.set(n.id, el);
+      }
+      drawEdges();
     }
 
     function zoomAt(factor, cx, cy) {
       const next = Math.min(2.5, Math.max(0.2, scale * factor));
       const ratio = next / scale;
-      x = cx - (cx - x) * ratio;
-      y = cy - (cy - y) * ratio;
+      vx = cx - (cx - vx) * ratio;
+      vy = cy - (cy - vy) * ratio;
       scale = next;
-      apply();
+      applyView();
     }
-
-    img.addEventListener("load", fit);
-    if (img.complete) fit();
-    window.addEventListener("resize", fit);
 
     document.getElementById("zoom-in").onclick = () => zoomAt(1.2, vp.clientWidth / 2, vp.clientHeight / 2);
     document.getElementById("zoom-out").onclick = () => zoomAt(1 / 1.2, vp.clientWidth / 2, vp.clientHeight / 2);
     document.getElementById("fit").onclick = fit;
-    document.getElementById("reset").onclick = () => { scale = 1; x = 24; y = 24; apply(); };
+    document.getElementById("reset-pos").onclick = () => {
+      doc = structuredClone(original);
+      renderCanvas();
+      fit();
+    };
+    document.getElementById("export-json").onclick = () => {
+      const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "fe.canvas";
+      a.click();
+    };
 
     vp.addEventListener("wheel", (e) => {
       e.preventDefault();
@@ -106,19 +259,27 @@
       zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - rect.left, e.clientY - rect.top);
     }, { passive: false });
 
-    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    let panning = false, sx = 0, sy = 0, ox = 0, oy = 0;
     vp.addEventListener("pointerdown", (e) => {
-      dragging = true; sx = e.clientX; sy = e.clientY; ox = x; oy = y;
+      panning = true; sx = e.clientX; sy = e.clientY; ox = vx; oy = vy;
       vp.classList.add("dragging"); vp.setPointerCapture(e.pointerId);
     });
     vp.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      x = ox + (e.clientX - sx); y = oy + (e.clientY - sy);
-      apply();
+      if (!panning) return;
+      vx = ox + (e.clientX - sx); vy = oy + (e.clientY - sy);
+      applyView();
     });
-    const stop = () => { dragging = false; vp.classList.remove("dragging"); };
+    const stop = () => { panning = false; vp.classList.remove("dragging"); };
     vp.addEventListener("pointerup", stop);
     vp.addEventListener("pointercancel", stop);
+    window.addEventListener("resize", fit);
+
+    fetch("./fe.canvas").then((r) => r.json()).then((data) => {
+      original = structuredClone(data);
+      doc = data;
+      renderCanvas();
+      fit();
+    });
   </script>
 </body>
 </html>
