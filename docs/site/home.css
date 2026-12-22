@@ -70,17 +70,19 @@
 .gnode-platform {left:27%;top:2.8%;width:46%;border-color:var(--card-c)}
 .gnode-platform header {color:var(--card-c)}
 .gnode-um1 {left:2.8%;top:35.2%;width:27.5%;padding-bottom:1.95rem}
-.gnode-um2 {left:2.8%;top:68.6%;width:27.5%}
+.gnode-um2 {left:2.8%;top:68.6%;width:27.5%;padding-bottom:1.95rem}
 .gnode-host {left:36.7%;top:35.8%;width:26.5%;height:39.2%;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .gnode-sdk {left:72%;top:35.8%;width:25.2%;border-color:var(--card-a)}
 .gnode-sdk header {color:var(--card-a)}
-.nm-badge {position:absolute;right:.7rem;bottom:.48rem;padding:.1rem .4rem;font:.68rem/1.2 ui-monospace,monospace;font-weight:700;color:var(--card-b);border:1.5px solid var(--card-b);border-radius:5px;background:var(--bg)}
+.sdk-badge {position:absolute;right:.7rem;bottom:.48rem;padding:.1rem .45rem;font:.66rem/1.2 ui-monospace,monospace;font-weight:700;color:var(--card-a);border:1.5px solid var(--card-a);border-radius:5px;background:var(--bg)}
 .win-bar {display:flex;justify-content:space-between;align-items:center;padding:.5rem .8rem;border-bottom:1.5px solid var(--ink);font-size:.82rem;background:var(--article-bg)}
 .win-dots {display:flex;gap:.55rem;color:var(--mid);font-weight:600}
 .win-dots i {font-style:normal}
-.win-top {display:flex;gap:.45rem;padding:.5rem .8rem;border-bottom:1.5px solid var(--card-a)}
-.slot-pill {width:24px;height:18px;border:1.5px solid var(--card-a);border-radius:4px;background:color-mix(in srgb,var(--card-a) 12%,transparent)}
+.win-top {display:flex;gap:.45rem;padding:.55rem .8rem;border-bottom:1.5px solid var(--card-a)}
+.slot-pill {padding:.22rem .55rem;font:.68rem/1.2 ui-monospace,monospace;border:1.5px solid var(--card-a);border-radius:5px;color:var(--ink);background:color-mix(in srgb,var(--card-a) 10%,transparent)}
+.slot-pill.is-active {background:color-mix(in srgb,var(--card-a) 24%,transparent);font-weight:700}
 .win-body {display:grid;grid-template-columns:1fr 2fr;gap:.55rem;padding:.65rem .8rem;flex:1;min-height:0}
+.win-body.is-single {grid-template-columns:1fr}
 .win-side,.win-main {border:1.5px solid var(--ink);border-radius:8px;padding:.55rem;display:flex;flex-direction:column;justify-content:space-between;font-size:.76rem}
 .win-side span,.win-main span {font-weight:750}
 .win-side code,.win-main code {font-size:.66rem;color:var(--mid)}
@@ -95,8 +97,8 @@
   .float-graph {aspect-ratio:auto;min-height:0;height:auto;display:flex;flex-direction:column;gap:.85rem;padding:.9rem}
   .graph-lines,.control-label {display:none}
   .gnode {position:static;width:100%;height:auto;min-height:0;animation:none}
-  .gnode-um1 {padding-bottom:.7rem}
-  .nm-badge {position:static;display:inline-block;margin-top:.45rem}
+  .gnode-um1,.gnode-um2 {padding-bottom:.7rem}
+  .sdk-badge {position:static;display:inline-block;margin-top:.45rem}
   .win-body {min-height:110px}
   .gnode pre {font-size:.72rem}
 }
