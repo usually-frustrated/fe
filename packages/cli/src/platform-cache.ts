@@ -22,24 +22,41 @@ export interface LoadedPlatform {
   notModified: boolean;
 }
 
-export function extractPlatformFlag(argv: string[]): { platformUri?: string; rest: string[] } {
+export interface ParsedCliFlags {
+  platformUri?: string;
+  configPath?: string;
+  target?: string;
+  profile?: string;
+  rest: string[];
+}
+
+export function extractCliFlags(argv: string[]): ParsedCliFlags {
   const rest: string[] = [];
-  let platformUri: string | undefined;
+  const flags: ParsedCliFlags = { rest };
+  const map: Record<string, "platformUri" | "configPath" | "target" | "profile"> = {
+    "--platform": "platformUri",
+    "--config": "configPath",
+    "--target": "target",
+    "--profile": "profile",
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    if (arg === "--platform") {
-      const next = argv[i + 1];
-      if (!next) throw new Error("Missing value for --platform.");
-      platformUri = next;
-      i += 1;
-    } else if (arg.startsWith("--platform=")) {
-      const value = arg.slice("--platform=".length);
-      if (!value) throw new Error("Missing value for --platform.");
-      platformUri = value;
-    } else {
+    const eq = arg.indexOf("=");
+    const name = eq === -1 ? arg : arg.slice(0, eq);
+    const key = Object.prototype.hasOwnProperty.call(map, name) ? map[name] : undefined;
+    if (!key) {
       rest.push(arg);
+      continue;
     }
+    const value = eq === -1 ? argv[++i] : arg.slice(eq + 1);
+    if (!value) throw new Error(`Missing value for ${name}.`);
+    flags[key] = value;
   }
+  return flags;
+}
+
+export function extractPlatformFlag(argv: string[]): { platformUri?: string; rest: string[] } {
+  const { platformUri, rest } = extractCliFlags(argv);
   return { platformUri, rest };
 }
 

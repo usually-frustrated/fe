@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bootstrap } from "../src/bootstrap";
 import {
+  extractCliFlags,
   extractPlatformFlag,
   initPlatformCache,
   loadPlatformConfig,
@@ -35,6 +36,29 @@ describe("extractPlatformFlag", () => {
   test("rejects missing value", () => {
     expect(() => extractPlatformFlag(["--platform"])).toThrow("Missing value");
     expect(() => extractPlatformFlag(["--platform="])).toThrow("Missing value");
+    expect(() => extractCliFlags(["--target"])).toThrow("Missing value");
+    expect(() => extractCliFlags(["--profile="])).toThrow("Missing value");
+    expect(() => extractCliFlags(["--config"])).toThrow("Missing value");
+  });
+
+  test("extractCliFlags parses --platform, --config, --target, and --profile", () => {
+    expect(
+      extractCliFlags([
+        "preview",
+        "--config",
+        "configs/custom.json",
+        "--target=pr-preview",
+        "--profile",
+        "prod-maps",
+        "/invoices",
+        "@acme/fe-invoices@2.0.0",
+      ]),
+    ).toEqual({
+      configPath: "configs/custom.json",
+      target: "pr-preview",
+      profile: "prod-maps",
+      rest: ["preview", "/invoices", "@acme/fe-invoices@2.0.0"],
+    });
   });
 });
 

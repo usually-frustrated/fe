@@ -24,13 +24,16 @@ const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, linkPlug
 
 export interface BootstrapOptions {
   platformUri?: string;
+  configPath?: string;
+  target?: string;
+  profile?: string;
   fetchImpl?: typeof fetch;
 }
 
 export async function bootstrap(root: string, options?: BootstrapOptions): Promise<{ ctx: CliContext; hooks: Hooks }> {
   const localProvider = createJsonConfigProvider(root);
   const localConfig = await localProvider.get();
-  const loadedPlatform = await loadPlatformConfig(root, options?.platformUri, options?.fetchImpl);
+  const loadedPlatform = await loadPlatformConfig(root, options?.platformUri ?? options?.configPath, options?.fetchImpl);
   const feConfig = loadedPlatform
     ? {
         ...localConfig,

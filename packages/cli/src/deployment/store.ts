@@ -1,4 +1,4 @@
-import type { CliContext, Hooks, PlatformConfig } from "@fe/core";
+import type { CliContext, Hooks, PlatformConfig, Provenance } from "@fe/core";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compose, dependencies, snapshot } from "./compose";
@@ -8,6 +8,7 @@ interface Preview {
   base: string;
   route: string;
   config: PlatformConfig;
+  provenance?: Provenance;
 }
 
 const folder = (ctx: CliContext) => join(ctx.root, ".fe", "deployments");
@@ -33,7 +34,7 @@ export function candidate(ctx: CliContext, id: string): Preview {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-export async function prepare(ctx: CliContext, route: string, target: string) {
+export async function prepare(ctx: CliContext, route: string, target: string, provenance?: Provenance) {
   if (!/^\/(?!\/)[^?#\s]*$/.test(route) || !target) throw new Error("Expected an exact route and release");
   const registry = await ctx.adapters.manifest.read();
   const active = snapshot(registry);
@@ -41,8 +42,9 @@ export async function prepare(ctx: CliContext, route: string, target: string) {
   const base = fingerprint(active, registry.release?.revision);
   const id = crypto.randomUUID();
   mkdirSync(folder(ctx), { recursive: true });
-  writeFileSync(join(folder(ctx), id + ".json"), JSON.stringify({ base, route, config } satisfies Preview), { flag: "wx" });
-  return { id, route, target, url: "/_fe/preview/" + id + ".json" };
+  const preview: Preview = { base, route, config, ...(provenance ? { provenance } : {}) };
+  writeFileSync(join(folder(ctx), id + ".json"), JSON.stringify(preview), { flag: "wx" });
+  return { id, route, target, url: "/_fe/preview/" + id + ".json", ...(provenance ? { provenance } : {}) };
 }
 
 function prior(config: PlatformConfig, route: string) {
@@ -51,7 +53,7 @@ function prior(config: PlatformConfig, route: string) {
   return { target, dependencies: dependencies(graph) };
 }
 
-export async function change(ctx: CliContext, action: "activate" | "rollback", value: string, hooks?: Hooks) {
+export async function change(ctx: CliContext, action: "activate" | "rollback", value: string, hooks?: Hooks, provenance?: Provenance) {
   return withManifestLock(ctx.root, async () => {
     const registry = await ctx.adapters.manifest.read();
     const active = snapshot(registry);
@@ -79,7 +81,7 @@ export async function change(ctx: CliContext, action: "activate" | "rollback", v
       }
     }
     const revision = crypto.randomUUID();
-    const release = { revision, dependencies: dependencies(config), history };
+    const release = { revision, dependencies: dependencies(config), history, ...(provenance ? { provenance } : {}) };
     const next = { ...registry, routes: config.routes, release };
     if (fingerprint(snapshot(next)) !== fingerprint(config)) {
       throw new Error("Release changed since preview. Preview again.");
@@ -93,6 +95,6 @@ export async function change(ctx: CliContext, action: "activate" | "rollback", v
       revision,
     });
     await ctx.adapters.manifest.write(next);
-    return { revision, route, target };
+    return { revision, route, target, ...(provenance ? { provenance } : {}) };
   });
 }

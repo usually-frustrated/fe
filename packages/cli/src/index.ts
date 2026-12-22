@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 import { cwd } from "process";
 import { bootstrap } from "./bootstrap";
-import { extractPlatformFlag, initPlatformCache } from "./platform-cache";
+import { extractCliFlags, initPlatformCache } from "./platform-cache";
 
 const root = cwd();
-const { platformUri, rest } = extractPlatformFlag(process.argv.slice(2));
+const { platformUri, configPath, target, profile, rest } = extractCliFlags(process.argv.slice(2));
 const [command, ...args] = rest;
 
 if (command === "init") {
@@ -17,7 +17,7 @@ if (command === "init") {
   process.exit(0);
 }
 
-const { ctx } = await bootstrap(root, { platformUri });
+const { ctx } = await bootstrap(root, { platformUri, configPath, target, profile });
 
 const cmd = ctx.commands.get(command);
 if (!cmd) {

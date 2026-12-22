@@ -67,6 +67,19 @@ describe("governance enforcement", () => {
       await expect(change(ctx, "activate", preview.id, hooks)).rejects.toThrow("Rollout gate blocked activation");
       expect(seen.length).toBe(1);
       expect(current.routes["/"]).toBe("@test/fe-app@1.0.0");
+
+      const prov = {
+        platform: "github:acme/fe-platform",
+        configHash: "abc",
+        inputHash: "def",
+        target: "pr-preview",
+        profile: "prod-maps",
+      };
+      const stampedPreview = await prepare(ctx, "/", "@test/fe-app@2.0.0", prov);
+      expect(stampedPreview.provenance).toEqual(prov);
+      const released = await change(ctx, "activate", stampedPreview.id, undefined, prov);
+      expect(released.provenance).toEqual(prov);
+      expect((current.release as { provenance?: unknown })?.provenance).toEqual(prov);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
