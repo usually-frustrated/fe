@@ -16,6 +16,9 @@
 /concepts/*
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
+/map/*
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
+
 /llms.txt
   Cache-Control: public, max-age=3600, s-maxage=86400, stale-while-revalidate=31536000
   Content-Type: text/plain; charset=utf-8

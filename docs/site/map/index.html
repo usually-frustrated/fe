@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>fe · Architecture Map</title>
+  <link rel="icon" type="image/png" href="../favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px system-ui, sans-serif; display: flex; flex-direction: column; }
+    .mast { border-bottom: 1px solid var(--rule); background: var(--bg); flex: none; }
+    .mast-inner { max-width: 1200px; margin: 0 auto; padding: .8rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; flex-wrap: wrap; }
+    .mast a { color: inherit; text-decoration: none; }
+    .mast a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .mast-title { display: flex; align-items: center; gap: .6rem; }
+    .mast-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .mast-right .accent { color: var(--accent); }
+    .toolbar { border-bottom: 1px solid var(--rule); background: var(--article-bg); flex: none; }
+    .toolbar-inner { max-width: 1200px; margin: 0 auto; padding: .5rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .controls { display: flex; gap: .4rem; align-items: center; }
+    button, .pill { appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); padding: .32rem .65rem; font: 600 .78rem ui-monospace, monospace; border-radius: 5px; cursor: pointer; text-decoration: none; }
+    button:hover, .pill:hover { border-color: var(--accent); color: var(--accent); }
+    .zoom-readout { font: 600 .76rem ui-monospace, monospace; color: var(--mid); min-width: 3.4rem; text-align: center; }
+    .hint { font-size: .78rem; color: var(--mid); }
+    .viewport { position: relative; flex: 1; overflow: hidden; cursor: grab; touch-action: none; background: radial-gradient(circle, var(--dot) 1px, transparent 1px) 0 0 / 20px 20px, var(--bg); }
+    .viewport.dragging { cursor: grabbing; }
+    .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+    .stage img { display: block; max-width: none; pointer-events: none; user-select: none; border-radius: 10px; box-shadow: 0 12px 36px rgba(0,0,0,.08); }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <a href="../" class="mast-title"><img src="../logo.png" width="24" height="24" alt="" />fe platform · map</a>
+      <div class="mast-right">
+        <a href="../">Home</a>
+        <a href="../concepts/">Concepts</a>
+        <a href="../demo/" class="accent">Demo ↗</a>
+      </div>
+    </div>
+  </header>
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <div class="controls">
+        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+        <span id="zoom-val" class="zoom-readout">100%</span>
+        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+        <button id="fit" type="button">Fit</button>
+        <button id="reset" type="button">100%</button>
+      </div>
+      <div class="controls">
+        <span class="hint">Drag to pan · Scroll to zoom</span>
+        <a class="pill" href="./fe.canvas" target="_blank" rel="noopener">fe.canvas (JSON) ↗</a>
+        <a class="pill" href="./fe.canvas.svg" target="_blank" rel="noopener">SVG ↗</a>
+      </div>
+    </div>
+  </div>
+  <main id="viewport" class="viewport" aria-label="Interactive fe architecture canvas">
+    <div id="stage" class="stage">
+      <img id="map-img" src="./fe.canvas.svg" alt="fe 2D architecture map showing thesis, rules, config, plugins, 7 core parts, build profiles vs deploy targets, status, roadmap, and open verdicts" />
+    </div>
+  </main>
+  <script>
+    const vp = document.getElementById("viewport");
+    const stage = document.getElementById("stage");
+    const img = document.getElementById("map-img");
+    const readout = document.getElementById("zoom-val");
+    let scale = 1, x = 0, y = 0;
+
+    function apply() {
+      stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      readout.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function fit() {
+      const vw = vp.clientWidth, vh = vp.clientHeight;
+      const iw = img.naturalWidth || 1760, ih = img.naturalHeight || 1345;
+      scale = Math.min((vw - 32) / iw, (vh - 32) / ih, 1);
+      x = (vw - iw * scale) / 2;
+      y = Math.max(16, (vh - ih * scale) / 2);
+      apply();
+    }
+
+    function zoomAt(factor, cx, cy) {
+      const next = Math.min(2.5, Math.max(0.2, scale * factor));
+      const ratio = next / scale;
+      x = cx - (cx - x) * ratio;
+      y = cy - (cy - y) * ratio;
+      scale = next;
+      apply();
+    }
+
+    img.addEventListener("load", fit);
+    if (img.complete) fit();
+    window.addEventListener("resize", fit);
+
+    document.getElementById("zoom-in").onclick = () => zoomAt(1.2, vp.clientWidth / 2, vp.clientHeight / 2);
+    document.getElementById("zoom-out").onclick = () => zoomAt(1 / 1.2, vp.clientWidth / 2, vp.clientHeight / 2);
+    document.getElementById("fit").onclick = fit;
+    document.getElementById("reset").onclick = () => { scale = 1; x = 24; y = 24; apply(); };
+
+    vp.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      zoomAt(e.deltaY < 0 ? 1.1 : 1 / 1.1, e.clientX - rect.left, e.clientY - rect.top);
+    }, { passive: false });
+
+    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    vp.addEventListener("pointerdown", (e) => {
+      dragging = true; sx = e.clientX; sy = e.clientY; ox = x; oy = y;
+      vp.classList.add("dragging"); vp.setPointerCapture(e.pointerId);
+    });
+    vp.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      x = ox + (e.clientX - sx); y = oy + (e.clientY - sy);
+      apply();
+    });
+    const stop = () => { dragging = false; vp.classList.remove("dragging"); };
+    vp.addEventListener("pointerup", stop);
+    vp.addEventListener("pointercancel", stop);
+  </script>
+</body>
+</html>
