@@ -88,9 +88,9 @@
       "x": 520,
       "y": 585,
       "width": 330,
-      "height": 185,
+      "height": 205,
       "color": "4",
-      "text": "**Platform (`platform.json`)**\nAuthoritative versions (`url`, `deps`) and live `routes`.\n- `Provenance` on previews & releases: `platform`, `configHash`, `inputHash`, `target`, `profile`, `actor`"
+      "text": "**4 Responsibilities (split from `platform.json`)**\n- **Rules** (`fe.config.json`): plugins, profiles, targets, auth\n- **Deps** (`deps.json`): strict one-version policy (no escape hatch)\n- **Catalog** (`catalog.json`): immutable BOM (`pending` -> files -> `complete`)\n- **Selection** (`selection.json`): what is live (swappable for GrowthBook / LaunchDarkly)"
     },
     {
       "id": "build-server",
@@ -177,6 +177,8 @@
     { "id": "e9", "fromNode": "build-server", "fromSide": "bottom", "toNode": "host-app", "toSide": "top", "color": "3", "label": "cached ESM" },
     { "id": "e10", "fromNode": "profiles-targets", "fromSide": "left", "toNode": "build-server", "toSide": "right", "color": "3", "label": "profile key" },
     { "id": "e11", "fromNode": "cli-lifecycle", "fromSide": "left", "toNode": "build-server", "toSide": "right", "color": "3", "label": "serve / dev" },
-    { "id": "e12", "fromNode": "demo-alacrium", "fromSide": "left", "toNode": "host-app", "toSide": "right", "color": "4", "label": "live proof" }
+    { "id": "e12", "fromNode": "demo-alacrium", "fromSide": "left", "toNode": "host-app", "toSide": "right", "color": "4", "label": "live proof" },
+    { "id": "e13", "fromNode": "source-store", "fromSide": "left", "toNode": "platform-manifest", "toSide": "top", "color": "4", "label": "register BOM" },
+    { "id": "e14", "fromNode": "cli-lifecycle", "fromSide": "left", "toNode": "platform-manifest", "toSide": "bottom", "color": "5", "label": "activate/rollback" }
   ]
 }

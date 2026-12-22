@@ -12,6 +12,15 @@ This file explains what `fe` is, what it does today, and what is planned. Point 
 - **Publishing does not change the live site.** Moving a route to a new version is a separate step.
 - **Teams can extend the CLI and server with plugins.** Storage, build settings, rollout logic, and checks can be replaced through plugins.
 
+## Four clear responsibilities (separate from `platform.json` today)
+
+Whether stored as four files or reorganized later, keep these four responsibilities separate so each can be replaced by a plugin on its own:
+
+1. **Platform rules** (`fe.config.json`) — plugins, `requiredPlugins`, `jitPlugins`, build profiles, targets, and auth.
+2. **Global dependency policy** (`deps.json`) — strict **one-version policy** for external dependencies across the whole site (no built-in escape hatch; checked in `dev`, CI, `publish`, and `serve`). Rare core-library major upgrades use a deliberate migration plan, not a permanent exception list.
+3. **Catalog + bill of materials** (`catalog.json`) — immutable list of what exists, written by `fe publish`. Upload writes the BOM first (`status: "pending"`), then files, then marks `status: "complete"` so retries work and `fe serve` never compiles partial files.
+4. **Selection / activation** (`selection.json`) — which version is live for a given request or target, written by `fe activate` / `fe rollback`. Cleanly swappable for an experimentation platform (GrowthBook, LaunchDarkly, Statsig).
+
 ## Parts of `fe`
 
 These seven plain parts make up the system:
@@ -137,3 +146,4 @@ Keep pages easy to read without making readers follow a long sequence from start
 - #10: Implemented `resolveDependencyGraph`, `release:before`, and `requiredPlugins` with tests and passing typecheck.
 - #11–#14: Split config into `FePlatformConfig` and `FeModuleConfig` (no org-wrapped CLI); locate platform config with `--platform` (`file`, `github:`, `https:`) + `AuthProvider`; record `Provenance` with `inputHash`; split `buildProfiles` from `targets`; keep `fe build`, `fe new` templates, and `fe link` out of the long-term core.
 - #15: Rewrote `VISION.md` and docs in plain technical English, removing jargon (`Registry` → `Platform`, `Vault` → `Source store`, slogans removed) and stating clearly what works today vs what is not built yet.
+- #16: Split `platform.json` conceptually into four separate responsibilities: **platform rules** (`fe.config.json`), **global one-version dependency policy** (`deps.json`, no escape hatch), **catalog + BOM** (`catalog.json`, pending → files → complete), and **selection / activation** (`selection.json`, swappable for an experimentation platform).
