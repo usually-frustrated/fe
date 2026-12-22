@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Should we split this frontend? · fe</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./concepts.css">
+</head>
+<body>
+  <header><nav aria-label="Site">
+    <a href="../"><img src="../logo.svg" width="34" height="34" alt="">fe</a>
+    <a href="./">Concepts</a><a href="../demo/">Ledgerline ↗</a>
+  </nav></header>
+  <main>
+    <aside aria-label="Pilot steps">
+      <a href="#fit"><i>01</i> Choose a boundary</a>
+      <a href="#check"><i>02</i> Ask the agent</a>
+      <a href="#verify"><i>03</i> Verify the answer</a>
+      <a href="#decide"><i>04</i> Make the decision</a>
+    </aside>
+    <article>
+      <div class="tag">Adoption guide</div>
+      <h1>Should we split this frontend?</h1>
+      <p class="lead">When did two teams last wait on each other to release?</p>
+      <h2 id="fit">Choose one boundary</h2>
+      <p>Try one route with its own release schedule. If both screens always ship together, ordinary modules may suffice.</p>
+      <p>Change a shared field. Keep both screens working and the old route available.</p>
+      <h2 id="check">Compare a person and an agent</h2>
+      <p>Give a person and an agent this read-only task in an installed fe checkout.</p>
+      <blockquote>Which screens use <code>amount</code> in Ledgerline’s shared API client? Cite consumers, field reads and one browser check per screen. List any gaps. Leave the code unchanged.</blockquote>
+      <h2 id="verify">Check the evidence</h2>
+      <p>Start with <a href="consumers.json">the CLI result</a>. Look for the two consumers,
+      then compare their use of <code>amount</code> in
+      <a href="https://github.com/Alacrium-Technologies/alacrium-invoices/blob/main/src/index.ts" target="_blank" rel="noopener">Invoices ↗</a> and
+      <a href="https://github.com/Alacrium-Technologies/alacrium-reports/blob/main/src/index.ts" target="_blank" rel="noopener">Reports ↗</a>.
+      A dependency declaration cannot prove that a specific field is read.</p>
+      <p>In a fresh <a href="../demo/">Ledgerline</a> session, check Forma Studio ($3,250.00) and the Reports total ($24,945.50).</p>
+      <h2 id="decide">Decide whether to expand</h2>
+      <p>Compare handoffs, missed consumers, false alarms and release time. Measure cold loads, maintenance and rollback.</p>
+      <div class="today"><strong>Where the pilot stops</strong>
+        With <code>fe serve</code>, a route can change without a shell rebuild. Test recovery in an open tab with unsaved work.</div>
+      <p>Keep the split if teams coordinate less and meet their recovery targets.</p>
+    </article>
+  </main>
+  <footer><nav aria-label="Related pages"><a href="./">← All concepts</a><a href="agents.html">Agent workflow →</a></nav></footer>
+</body>
+</html>

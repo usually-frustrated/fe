@@ -8,9 +8,7 @@
   <h2><span style="color:var(--card-c)">⎔</span> Architecture and conventions</h2>
 
   <h3>Moving parts</h3>
-  <p>
-    The platform is composed of five independent pieces that each do one thing:
-  </p>
+
   <table>
     <thead>
       <tr>
@@ -21,7 +19,7 @@
     <tbody>
       <tr>
         <td><code>@fe/cli</code></td>
-        <td>The <code>fe</code> binary. Scaffold, build, dev, publish, serve.</td>
+        <td>The <code>fe</code> binary. Scaffold, inspect, build, develop, publish and serve.</td>
       </tr>
       <tr>
         <td><code>@fe/compiler</code></td>
@@ -29,7 +27,7 @@
       </tr>
       <tr>
         <td><code>@fe/runtime</code></td>
-        <td>Browser-side loader. Reads config, resolves deps, injects import maps, mounts MFEs.</td>
+        <td>Browser-side loader. Reads config, resolves deps, injects import maps, returns the module to the host.</td>
       </tr>
       <tr>
         <td><code>@fe/core</code></td>
@@ -37,76 +35,40 @@
       </tr>
       <tr>
         <td><code>platform.json</code></td>
-        <td>Authoritative registry of routes and package versions. Read by both runtime and server.</td>
+        <td>Ledgerline groups routes by module. Its build generates the runtime lookup.</td>
       </tr>
     </tbody>
   </table>
 
-  <h3>The fe() convention</h3>
-  <p>
-    <em>Assume you work for the **Conqueso** company/org.</em>
-  </p>
-  <p>
-    <code>@scope/fe-name</code> is a plain string used as a package name everywhere: in
-    <code>package.json</code>, in import statements, and in the platform manifest. It is
-    a bare specifier that the browser resolves through injected import maps. There is no
-    special URL scheme.
-  </p>
+  <h3>Module names</h3>
+  <p>Invoices and Reports share one API client. Its package name is also its import name.</p>
   <textarea lang="json">
-// package.json
-{ "name": "@conqueso/fe-my-mfe" }
+{ "name": "@alacrium/fe-sdk" }
 </textarea>
-
   <textarea lang="ts">
-// source
-import { store } from "@fe/fe-store";
+import { request } from "@alacrium/fe-sdk"
+const bills = await request("/invoices")
 </textarea>
-
-  <textarea lang="json">
-// platform.json
-"@fe/fe-store": { "versions": { "1.0.0": { "url": "..." } } }
-</textarea>
-  <p>
-    During build, <code>fe(*)</code> entries in <code>devDependencies</code> are treated as
-    externals. At runtime, the browser resolves each specifier to a URL via the injected
-    import map. The symlinks created by <code>bun install</code> satisfy TypeScript
-    without any <code>tsconfig.paths</code> configuration.
-  </p>
+  <p>Declare shared modules in <code>devDependencies</code>. The build leaves these imports for the browser to resolve.</p>
 
   <h3>MFE exports</h3>
-  <p>
-    A MFE is a plain <strong>ES module</strong> and the platform is foundationally
-    <strong>TypeScript-based</strong>. It can export functions, stores, API clients, or
-    anything else that makes sense for its purpose. The platform treats publish,
-    versioning, and import-map resolution the same regardless of what the module exports.
-  </p>
-  <p>
-    The one special case is a MFE registered under <code>routes</code> in
-    <code>platform.json</code>. When the runtime matches a URL to that entry, it imports
-    the module and calls <code>render()</code> to mount the UI:
-  </p>
+  <p>An ES module can export functions, stores or UI components.</p>
+  <p>For a route, fe checks for <code>render()</code>. The host calls it to mount the screen.</p>
   <textarea lang="ts" data-linenumbers>
 export function render(
   container: HTMLElement,
   props: Record<string, unknown>
 ): () => void {
-  // mount into container
-  // return a cleanup function that removes your DOM nodes
+  const list = document.createElement("ul")
+  list.setAttribute("aria-label", "Invoices")
+  container.append(list)
+  return () => list.remove()
 }
 </textarea>
-  <p>
-    The contract is intentionally minimal: no framework lifecycle, no router coupling,
-    no shared state requirement. The cleanup function is called on navigation away.
-    React, Solid.js, and vanilla DOM all satisfy it without adaptation.
-  </p>
+  <p>The host calls the returned function when it removes the screen.</p>
 
   <h3>Deployment model</h3>
-  <p>
-    MFEs are deployed as raw TypeScript source, not as bundles. <code>fe publish</code>
-    uploads source files and registers a new version in <code>platform.json</code>. The
-    JIT server compiles source on first request and responds with
-    <code>Cache-Control: immutable</code> headers.
-  </p>
+  <p><code>fe publish</code> stores TypeScript and registers a version. The server compiles it on first request. <a href="concepts/source.html#build">Compare two requests →</a></p>
   <style>
   .lifecycle {
       display: flex;
@@ -144,77 +106,52 @@ export function render(
     </div>
     <div class="lc-step">JIT server<div class="sub">compile on first request</div>
     </div>
-    <div class="lc-step">CDN<div class="sub">immutable cache</div>
+    <div class="lc-step">Optional CDN<div class="sub">immutable cache</div>
     </div>
     <div class="lc-step">browser<div class="sub">import map + render()</div>
     </div>
   </div>
-  <p>
-    Artifact URLs include the version, so the compiled output is stable forever. A new
-    publish creates a new URL; old versions remain available at their original addresses.
-    Rollback is a one-line edit to <code>platform.json</code>.
-  </p>
+  <p>With <code>fe serve</code>, preview a published release and activate its ID. Restore one route with <code>fe rollback /reports</code>. Keep the source and build inputs for that release.</p>
 
   <h3>Local development</h3>
-  <p>
-    <code>fe dev &lt;target&gt;</code> starts a dev server for one MFE with SSE-based hot module
-    reload. The devtools overlay (if installed) lets you redirect any
-    <code>@scope/fe-name</code> specifier to a local dev URL via sessionStorage. This
-    override affects only the current browser tab and can be shared as a URL parameter.
-  </p>
+  <p>Run a screen locally. With devtools installed, point the current tab at its development URL.</p>
   <textarea lang="shell">
-fe dev mfe-a          # start dev server at localhost:3001
-# in devtools panel: override @conqueso/fe-mfe-a → http://localhost:3001/
+fe dev invoices
 </textarea>
-  <p>
-    <code>fe check &lt;target&gt;</code> runs typecheck and simulates a build without writing
-    output. Use it in CI to catch errors early without running the full JIT pipeline.
-  </p>
+  <p>Use <code>fe check invoices</code> to check types and simulate a build.</p>
 
   <h3>Cross-MFE dependencies</h3>
-  <p>
-    When a MFE depends on another, declare it in <code>devDependencies</code>:
-  </p>
+  <p>Invoices declares its API client in <code>package.json</code>.</p>
   <textarea lang="json" data-linenumbers>
-// mfe-b/package.json
 {
-  "name": "@conqueso/fe-mfe-b",
-  "devDependencies": { "@conqueso/fe-mfe-a": "^1.0.0" }
+  "name": "@alacrium/fe-invoices",
+  "devDependencies": { "@alacrium/fe-sdk": "workspace:*" }
 }
 </textarea>
-  <p>
-    The runtime reads the dep graph from <code>platform.json</code> and resolves the
-    highest compatible version using semver. All resolved specifiers are injected into
-    a single <code>&lt;script type="importmap"&gt;</code> before the MFE is imported.
-    Subsequent navigations skip specifiers already injected, so shared deps load once.
-  </p>
+  <p>The runtime resolves compatible versions and adds their URLs to an import map.</p>
+
+  <h3>What does a coding agent see?</h3>
+  <p>Run <code>fe inspect @alacrium/fe-sdk --json</code> in <code>sandbox/alacrium-host</code>. The manifest lists Invoices and Reports. <a href="concepts/agents.html#build">Check the evidence →</a></p>
 
   <h3>Extension points</h3>
-  <p>
-    Two plugin systems let organisations extend the platform without forking it:
-  </p>
+  <p>Configure plugins in the platform config (<code>fe.config.json</code> or <code>--platform &lt;uri&gt;</code>).</p>
   <ul>
-    <li>
-      <strong>CLI plugins</strong> — swap adapters at bootstrap time. Replace artifact
-      storage with S3, replace config reading with an environment-variable provider,
-      or add new CLI commands. Declare in <code>fe.config.json</code> under
-      <code>"plugins"</code>.
-    </li>
-    <li>
-      <strong>JIT plugins</strong> — transform <code>BuildOptions</code> before each
-      compilation. <code>@fe/jit-plugin-solid</code> ships out of the box. Declare in
-      <code>fe.config.json</code> under <code>"jitPlugins"</code>.
-    </li>
+    <li><strong>plugins</strong> can replace storage, config, or rollout (<code>activate</code>) adapters and add CLI commands.</li>
+    <li><strong>requiredPlugins</strong> lists plugins that must load before any command runs.</li>
+    <li><strong>jitPlugins</strong> adjust build server options. Solid uses <code>@fe/jit-plugin-solid</code>.</li>
+    <li><strong>buildProfiles</strong> and <strong>targets</strong> separate how code is compiled from where it is deployed.</li>
   </ul>
 
   <h3>CLI quick reference</h3>
   <textarea lang="shell">
-fe new <scope/name>   # scaffold a new MFE project
-fe dev <target>       # live-reload dev server
-fe check <target>     # typecheck + build simulation (CI)
-fe publish <target>   # upload source + register version
-fe link <mfe> <dep>   # wire a local fe() dependency
-fe build shell        # compile the host shell
-fe serve              # run the JIT server
+fe --platform <uri> init          # cache platform config in .fe/platform.json (ETag)
+fe inspect [specifier] [--json]   # declared dependencies and consumers
+fe dev <target>                   # live-reload dev server (same build server path)
+fe check <target>                 # typecheck + contract check
+fe publish <target>               # upload source + register version
+fe preview <path> <specifier@ver> # print a preview ID
+fe activate <id>                  # switch new page loads (pluggable rollout)
+fe rollback <path>                # restore one route
+fe serve                          # run the build server
 </textarea>
 </fe-compose>
