@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerline · fe</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <style>* {box-sizing:border-box}
+body {margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+a {color:inherit;text-decoration:none}
+a:hover {text-decoration:underline;text-underline-offset:4px}
+.mast,.workspace {max-width:1560px;margin:auto;padding:0 3vw}
+.mast,.mast a,.brand,nav,.tools,.tools label {display:flex;align-items:center}
+.mast {height:76px;gap:18px}
+.mast a:first-child {font-size:27px;font-weight:750;letter-spacing:-.06em;gap:7px}
+.mast span,.tools span {font:600 11px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em;color:#575754}
+.mast span {border-left:1px solid #d1d1cc;padding-left:18px}
+.mast a:last-child {margin-left:auto;font-size:13px;color:#4338ca}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr) clamp(368px,32vw,478px);gap:28px;align-items:start;padding-bottom:30px}
+.ledger {background:white;border:1px solid var(--ink);overflow:hidden;min-height:640px}
+.chrome {position:relative;display:flex;align-items:center;justify-content:center;height:52px;color:var(--ink);background:var(--article-bg);border-bottom:1px solid currentColor;user-select:none}
+.lights {position:absolute;left:16px;width:12px;height:12px;background:#ff5f57;box-shadow:inset 0 0 0 1px #0001,20px 0 #febc2e,40px 0 #28c840}
+.arrows {position:absolute;left:91px;color:#919197}
+.address {display:flex;align-items:center;justify-content:center;gap:6px;width:min(52%,450px);height:29px;border:1px solid var(--rule);background:var(--bg);font:12px ui-monospace,monospace;color:var(--ink)}
+.address svg,#path {color:var(--accent)}
+.ledger {container-type:inline-size}
+@container (max-width:610px){
+  .arrows {display:none}
+  .chrome {height:45px;justify-content:flex-end;padding-right:12px}
+  .address {width:calc(100% - 82px);font-size:clamp(9px,3cqi,11px)}
+}
+.brand {font-size:19px;font-weight:650;letter-spacing:-.045em;gap:9px;padding:21px 24px 15px}
+.brand span {font-size:13px;color:#71717a;font-weight:450;letter-spacing:0;margin-left:auto}
+nav {gap:24px;border-bottom:1px solid #e4e4e7;padding:0 24px}
+nav button {appearance:none;border:0;background:none;cursor:pointer;font:inherit;padding:12px 0;border-bottom:2px solid transparent;font-weight:500;color:#71717a}
+nav button[aria-current] {border-color:#18181b;color:#18181b}
+#source {color:#71717a;margin-left:auto;font-size:12px}
+main[data-layout="dashboard"] {padding:24px;min-width:0}
+.tools {justify-content:space-between;margin:4px 0 16px}
+.tools label {gap:8px;font-size:13px;cursor:pointer}
+.tools input {appearance:none;background:#dededb;width:32px;height:18px;border-radius:12px;margin:0;cursor:pointer}
+.tools input:checked {background:#be123c}
+.tools input:before {content:"";display:block;margin:2px;background:white;width:14px;height:14px;border-radius:100%;box-shadow:0 1px 2px #0002}
+.tools input:checked:before {transform:translateX(14px)}
+.inspector {min-width:0}
+.inspector>p {color:#656560;font-size:13px;line-height:1.5}
+@media(max-width:980px){
+  .workspace {grid-template-columns:100%}
+  .ledger {min-height:0}
+}
+@media(max-width:560px){
+  .mast {height:58px}
+  .mast span {display:none}
+  .brand,main[data-layout="dashboard"] {padding:16px}
+  .brand span {font-size:11px}
+  nav {gap:16px;padding:0 16px}
+}
+</style>
+  <style>.fe-trace {
+  --edge: #e5e5e7;
+  --accent: #b31f67;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  background: white;
+  color: #202024;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  font: 14px/1.45 system-ui, sans-serif;
+  overflow: hidden;
+  min-width: 0;
+}
+.fe-trace header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--edge);
+}
+.fe-trace strong { font-weight: 600; }
+.fe-trace output, .fe-trace small { color: #65656e; font: 12px var(--mono); }
+.fe-trace output::before {
+  content: "";
+  display: inline-block;
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.fe-trace ol {
+  list-style: none;
+  padding: 18px;
+  margin: 0;
+  background: radial-gradient(#e5e5e8 .8px, transparent .9px) center / 12px 12px #fafafa;
+  border-bottom: 1px solid var(--edge);
+}
+.fe-trace li + li::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 14px;
+  margin-left: 21px;
+  background: #bcbcc4;
+}
+.fe-trace li.visited::before { background: #da5898; }
+.fe-trace a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #dcdce0;
+  background: #fff;
+  color: inherit;
+  font-weight: 500;
+  font-size: 13px;
+  box-shadow: 0 1px 2px #00000007;
+  text-decoration: none;
+}
+.fe-trace small { margin-left: auto; }
+.fe-trace a span { color: #777781; font-size: 15px; }
+.fe-trace .visited svg, .fe-trace output.visited { color: var(--accent); }
+.fe-trace .visited a { border-color: #edbad2; }
+.fe-trace .failed, .fe-trace .failed b { color: #b91427; }
+.fe-trace .failed a { background: #fff2f2; border-color: #e99; }
+.fe-trace a:hover { background: #fff5fa; border-color: var(--accent); }
+.fe-trace button {
+  padding: 4px 10px;
+  border: 1px solid var(--edge);
+  background: white;
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  font: 500 12px system-ui;
+}
+.fe-trace button:disabled { opacity: .45; cursor: default; }
+.fe-trace button:enabled:hover { background: #f5f5f6; }
+.fe-trace [role=log] {
+  height: 200px;
+  overflow: auto;
+  padding: 10px 18px;
+  color: #4d4d57;
+  font: 12px/1.55 var(--mono);
+}
+.fe-trace [role=log]:empty::after { content: "Waiting for a request…"; }
+.fe-trace [role=log] div {
+  display: grid;
+  grid-template-columns: 9ch 1fr;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.fe-trace b { color: var(--accent); font-weight: 500; }
+</style>
+  <style>.intro {max-width:1560px;margin:auto;padding:24px 3vw 32px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px}
+.intro h1 {font-size:clamp(28px,3vw,48px);font-weight:300;letter-spacing:-.04em;margin:0;line-height:1.1}
+.intro h1 strong {display:block;font-weight:900}
+.intro p,.explain p,.inspector>p {line-height:1.65;color:var(--mid)}
+.intro p {max-width:64ch;margin:0}
+.mast {border-bottom:1px solid var(--rule)}
+.mast span,.tools span,.mast a:last-child {color:var(--accent)}
+.ledger {color:#18181b;color-scheme:light}
+#graph {border:1px solid var(--rule);margin-bottom:24px;background:radial-gradient(var(--rule) .7px,transparent .8px) center/14px 14px}
+#graph svg {display:block;width:100%;max-width:420px;margin:auto;color:var(--ink)}
+#graph text {fill:currentColor;font:600 13px system-ui}
+#graph .owner {paint-order:stroke;stroke:var(--bg);stroke-width:4;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+#graph .boundary {stroke:var(--mid);stroke-dasharray:5 5}
+#graph svg>#paths {stroke:var(--accent);stroke-width:1.5}
+#graph .edges path {fill:none}
+#graph .edges path:not(.active):is([data-from],[data-to]) {stroke:var(--mid);stroke-dasharray:4 5;opacity:.45}
+#graph [role=button] {cursor:pointer;text-anchor:middle;color:var(--mid)}
+#graph circle {fill:var(--bg);stroke:currentColor;stroke-width:2}
+#graph [role=button].on {color:var(--accent)}
+#graph .on circle {fill:var(--accent)}
+#graph [role=button]:is(:hover,:focus,[aria-pressed=true]) circle {stroke:var(--ink);stroke-width:4}
+#graph [role=button] text {paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+#graph .state {font:11px ui-monospace,monospace}
+.inspect {padding:14px 18px;border-top:1px solid var(--rule);background:var(--bg);overflow-wrap:anywhere}
+.inspect p {margin:5px 0;line-height:1.5}
+.inspect a,summary {color:var(--accent);cursor:pointer;font-weight:650}
+summary {margin-bottom:16px}
+.delivery {background:var(--code-bg);padding:12px;text-align:center;font:12px/1.5 ui-monospace,monospace;border-top:1px solid var(--rule)}
+.activity {display:none}
+@media(prefers-reduced-motion:no-preference){
+  #graph:is(.busy,.loading) .activity {display:block;pointer-events:none}
+  .activity path {fill:none}
+  .activity path:not(.active):is([data-to],[data-from]),.busy .activity path:not([data-from]),.loading .activity path[data-from] {display:none}
+  #graph .activity {stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-dasharray:1 88;animation:flow 1s linear infinite}
+  @keyframes flow {to{stroke-dashoffset:-89}}
+}
+.explain {margin:0 3vw 36px;padding:24px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.explain h2 {font-size:16px;margin:0}
+@media(max-width:980px){.intro,.explain{grid-template-columns:1fr;gap:14px}.intro{padding-block:20px}}
+@media(prefers-color-scheme:dark){
+  .fe-trace {filter:invert(.92) hue-rotate(180deg)}
+}
+
+.embedded .mast,.embedded .intro {display:none}
+.embedded .workspace {padding:8px 5px 24px}
+.embedded .explain {margin:0;padding:16px 5px}
+
+
+.embedded .ledger {min-height:0}
+.embedded .explain,.embedded .inspector details,.embedded .tools a {display:none}
+.embedded .ll-invoices .frame {max-height:252px;overflow:auto}
+.embedded .ll-invoices thead {position:sticky;top:0;background:white}
+.embedded #graph svg {max-width:350px}
+.embedded #graph {margin:0}
+.embedded .workspace {padding:0;gap:18px;grid-template-columns:minmax(0,1fr) minmax(320px,36%)}
+.embedded .tools {margin:0 0 8px}
+.embedded .inspect {padding:10px 14px}
+@media(max-width:790px){.embedded .workspace {grid-template-columns:100%}}
+.embedded .ll-reports .frame:has(.customers) {display:none}
+.embedded .brand {padding-block:12px}
+.embedded main {padding-block:14px}
+</style>
+  <script id="__platform__" type="application/json">{"packages":{"@alacrium/fe-sdk":{"versions":{"1.0.0":{"url":"./alacrium-sdk.js","deps":{}}}},"@alacrium/fe-invoices":{"versions":{"1.0.0":{"url":"./alacrium-invoices.js","deps":{"@alacrium/fe-sdk":"^1.0.0"}}}},"@alacrium/fe-reports":{"versions":{"1.0.0":{"url":"./alacrium-reports.js","deps":{"@alacrium/fe-sdk":"^1.0.0"}}}}},"routes":{"/invoices":"@alacrium/fe-invoices@1.0.0","/reports":"@alacrium/fe-reports@1.0.0"},"modules":{"@alacrium/fe-invoices":{"routes":{"/invoices":{"title":"Invoices · Ledgerline","layout":"dashboard"}}},"@alacrium/fe-reports":{"routes":{"/reports":{"title":"Reports · Ledgerline","layout":"dashboard"}}},"@alacrium/fe-sdk":{}}}</script>
+  <script type="module" >var W={host:"https://github.com/Alacrium-Technologies/alacrium-host",graph:"https://github.com/Alacrium-Technologies/alacrium-host",invoices:"https://github.com/Alacrium-Technologies/alacrium-invoices",reports:"https://github.com/Alacrium-Technologies/alacrium-reports",platform:"https://github.com/Alacrium-Technologies/alacrium-platform",sdk:"https://github.com/usually-frustrated/fe/tree/main/sandbox/alacrium-sdk"};function w(e,t="index"){if(e==="runtime")return"https://github.com/usually-frustrated/fe/blob/main/packages/runtime/src/platform.ts";let r=W[e];if(r){if(e==="sdk")return r+"/blob/main/src/"+t+".ts";if(e==="platform")return r;let o=e==="host"?"app":e==="graph"?"graph":t;return r+"/blob/main/src/"+o+".ts"}return"https://github.com/Alacrium-Technologies"}var x=[["runtime","Resolver",126,46,"runtime"],["map","Import map",296,46,"runtime"],["host","Host",60,145,"host"],["config","platform.json",178,145,"host"],["cdn","CDN",296,145,"graph"],["sdk","Shared SDK",178,226,"sdk"],["invoices","Invoices",74,333,"invoices"],["reports","Reports",286,333,"reports"]];function U(e){let t=new Set,r=new Set;e.innerHTML=`
+    <svg viewBox="-32 0 400 390" aria-label="Select a module to inspect it" role="group">
+      <path class="boundary" d="M-32 86H368M-32 268H368M0 0V390"/>
+      <g text-anchor="middle" aria-label="Module owners">
+        <text class="owner" transform="translate(-12 43) rotate(-90)">fe</text>
+        <text class="owner" transform="translate(-12 177) rotate(-90)">Alacrium · Platform team</text>
+        <text class="owner" transform="translate(-12 329) rotate(-90)">Product teams</text>
+      </g>
+      <g class="edges" id="paths">
+        <path d="M60 145C-6 145 0 46 126 46"/><path d="M126 46C110 58 68 50 68 78S104 145 178 145"/>
+        <path d="M126 46H296C380 46 380 145 296 145"/>
+        <path data-to="invoices" d="M296 145C234 145 263 191 185 191S16 192 16 270Q16 333 74 333"/>
+        <path data-to="reports" d="M296 145C366 145 383 333 286 333"/>
+        <path data-from="invoices" d="M74 333C160 333 69 226 178 226"/>
+        <path data-from="reports" d="M286 333C200 333 287 226 178 226"/>
+      </g>
+      <g class="activity" aria-hidden="true"></g>
+      ${x.map(([c,l,d,p])=>`
+        <g id="node-${c}" transform="translate(${d} ${p})" role="button" tabindex="0" aria-label="Inspect ${l}">
+          <circle r="10"/>
+          <text y="-17">${l}</text>
+          <text y="27" class="state">Idle</text>
+        </g>`).join("")}
+    </svg>
+    <div class="delivery" aria-live="polite"></div>
+    <div class="inspect" aria-live="polite"><strong></strong><p></p><a target="_blank" rel="noopener">View source ↗</a></div>`;for(let c of e.querySelectorAll("#paths path"))e.querySelector(".activity").append(c.cloneNode());let o=JSON.parse(document.getElementById("__platform__").textContent),n=URL.createObjectURL(new Blob([JSON.stringify({modules:o.modules},null,2)],{type:"application/json"})),s=e.querySelector(".inspect"),u="config";function i(){let[c,l,,,d]=x.find(([b])=>b===u),p="/"+(["reports","invoices"].includes(c)?c:f),m=o.routes[p],v=m.slice(0,m.lastIndexOf("@")),S=o.packages[v].versions[m.slice(v.length+1)],K=Array.from(document.querySelectorAll('script[type="importmap"]'),(b)=>JSON.parse(b.textContent).imports).find((b)=>b?.[v])?.[v],Y={host:"The host calls load(“"+p+"”) and mounts the screen.",config:p+" → "+v+" · "+o.modules[v].routes[p].title,runtime:m+" declares "+Object.keys(S.deps).join(", ")+". fe resolves both.",map:v+" → "+(K??"waiting for the browser mapping"),cdn:"First visit 480 ms. Repeat visit 25 ms. Reload to reset.",sdk:"Both screens import request and filters from @alacrium/fe-sdk."};s.querySelector("strong").textContent=l,s.querySelector("p").textContent=Y[c]??v+" exports render and imports "+Object.keys(S.deps).join(", ")+".",s.querySelector("a").href=c==="config"?n:w(d);for(let[b]of x)e.querySelector("#node-"+b).setAttribute("aria-pressed",String(b===c))}for(let[c]of x){let l=e.querySelector("#node-"+c);l.onclick=()=>{u=c,i()},l.onkeydown=(d)=>{if(d.key==="Enter"||d.key===" ")d.preventDefault(),u=c,i()}}function a(c,l,d=!0){let p=e.querySelector("#node-"+c);p.querySelector(".state").textContent=l,p.classList.toggle("on",d)}let g=e.querySelector(".delivery"),f="",h="";return window.addEventListener("alacrium:trace",(c)=>{let{id:l,stage:d,error:p}=c.detail;if(d==="sdk")h=l;if(l!==h)return;a("sdk",p?"API failed":d==="done"?"Ready":"Calling "+d),e.classList.toggle("busy",d!=="done")}),{async visit(c){let l=c.slice(1);f=l,h="",i(),a("config","Route"),a("map","Resolving"),e.classList.remove("busy"),e.classList.add("loading");let d=t.has(l),p=d?25:480;a("host",c),a("runtime","Resolving"),a("cdn",d?"Cache hit":"Cache miss"),a("sdk",r.size?"Ready":"Idle",!1);for(let m of["invoices","reports"])a(m,m===l?"Loading":r.has(m)?"Loaded":"Idle",m===l);for(let m of e.querySelectorAll("[data-to],[data-from]"))m.classList.toggle("active",(m.dataset.to??m.dataset.from)===l);g.textContent=`Simulated CDN · ${l}.js · ${d?"hit":"miss"} · ${p} ms`,await new Promise((m)=>setTimeout(m,p))},rendered(c){let l=c.slice(1);if(l!==f)return;i(),e.classList.remove("loading"),a("map","Installed"),t.add(l),r.add(l),a("runtime","Module loaded"),a(l,"Rendered")},failed(){e.classList.remove("loading"),a("map","Stopped"),a(f,"Failed"),a("runtime","Load failed")}}}function I(e){let t=e.lastIndexOf("@");if(t<=0)return{specifier:e,version:""};return{specifier:e.slice(0,t),version:e.slice(t+1)}}function k(e){let t=e.split(".").map(Number);return[t[0],t[1],t[2]]}function A(e,t){if(!t.startsWith("^"))return e===t;let[r,o,n]=k(e),[s,u,i]=k(t.slice(1));if(s>0){if(r!==s)return!1;if(o<u)return!1;if(o===u&&n<i)return!1;return!0}if(u>0){if(r!==0||o!==u)return!1;return n>=i}return r===0&&o===0&&n===i}function V(e,t){let r=e.filter((o)=>A(o,t));if(r.length===0)return null;return r.sort((o,n)=>{let[s,u,i]=k(o),[a,g,f]=k(n);return a-s||g-u||f-i}),r[0]}function M(e,t,r,o=new Map,n=new Map){if(o.has(t)){let i=n.get(t);if(i!==r)throw Error(`Version conflict for ${t}: resolved ${i}, requested ${r}`);return o}let s=e[t];if(!s)throw Error(`Unknown package: ${t}`);let u=s.versions[r];if(!u)throw Error(`Unknown version ${r} for ${t}`);o.set(t,u.url),n.set(t,r);for(let[i,a]of Object.entries(u.deps)){if(o.has(i)){let h=n.get(i);if(!A(h,a))throw Error(`Version conflict for ${i}: resolved ${h}, but ${t}@${r} requires ${a}`);continue}let g=e[i];if(!g)throw Error(`Unknown dep: ${i}`);let f=V(Object.keys(g.versions),a);if(!f)throw Error(`No version of ${i} satisfies ${a}`);M(e,i,f,o,n)}return o}function R(){try{return JSON.parse(sessionStorage.getItem("platform:overrides")||"{}")}catch{return{}}}function j(){let e=new URLSearchParams(location.search);if(e.has("platform:clear-overrides")){sessionStorage.removeItem("platform:overrides"),e.delete("platform:clear-overrides");let o=e.toString();history.replaceState(null,"",location.pathname+(o?"?"+o:""));return}let t=e.get("platform:overrides");if(!t)return;try{let o=JSON.parse(t),n={...R(),...o};sessionStorage.setItem("platform:overrides",JSON.stringify(n))}catch{}e.delete("platform:overrides");let r=e.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:""))}j();function Q(){let e=document.getElementById("__platform__");if(!e)throw Error("Platform config not found in page");return JSON.parse(e.textContent)}var q=Q(),C=new Map;(function(){let t=Array.from(document.querySelectorAll('script[type="importmap"]'));for(let r of t)try{let o=JSON.parse(r.textContent||"{}");for(let[n,s]of Object.entries(o.imports??{}))C.set(n,s)}catch{}})();if(q.preload?.length)for(let e of q.preload)B(e).catch(()=>{});function F(e,t,r=new Map){return M(q.packages,e,t,r)}function X(e){let t={};for(let[o,n]of Object.entries(e)){if(C.has(o)){let s=C.get(o);if(s!==n)console.warn(`[fe/runtime] specifier "${o}" already mapped to ${s}, skipping ${n}`);continue}t[o]=n,C.set(o,n)}if(Object.keys(t).length===0)return;let r=document.createElement("script");r.type="importmap",r.textContent=JSON.stringify({imports:t}),document.head.appendChild(r)}function J(e){let t=R();for(let[o,n]of Object.entries(t))if(e.has(o))console.info(`[fe/runtime] override active: ${o} → ${n}`),e.set(o,n);let r={};for(let[o,n]of e)r[o]=n;X(r)}async function B(e){let{specifier:t,version:r}=I(e),o=F(t,r);J(o);let n=o.get(t);if(n){let s=document.createElement("link");s.rel="modulepreload",s.href=n,document.head.appendChild(s)}}async function P(e){let t=q.routes[e];if(!t)throw Error(`No route for path: ${e}`);let{specifier:r,version:o}=I(t),n=F(r,o);J(n);let s=await import(r);if(typeof s.render!=="function")throw Error(`${r}@${o} does not export render`);return s}var Z=[["sdk","Browser SDK","index","M8 6 2 12l6 6m8-12 6 6-6 6M14 4l-4 16"],["gateway","API gateway","gateway","M3 6h18v12H3zM7 10v4m5-4v4m5-4v4"],["auth","Auth","auth","M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM9 12l2 2 4-4"],["service","Domain service","service","M3 3h18v7H3zM3 14h18v7H3zM6 6h2m-2 11h2"],["database","Database","database","M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"]];function G(e){let t=document.createElement("section");t.className="fe-trace",t.innerHTML=`
+    <header><strong>Request trace</strong><output>Waiting</output></header>
+    <ol>${Z.map(([g,f,h,c])=>`
+      <li data-step="${g}">
+        <a href="${w("sdk",h)}" target="_blank" rel="noopener"
+           title="View ${h}.ts" aria-label="Open ${f} source in a new tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${c}"/></svg>
+          ${f}<small></small><span aria-hidden="true">↗</span>
+        </a>
+      </li>`).join("")}</ol>
+    <header><strong>Event log</strong><button type="button" disabled>Clear</button></header>
+    <div role="log" aria-label="Simulation events" tabindex="0"></div>`,e.append(t);let r=t.querySelector("[role=log]"),o=t.querySelector("output"),n=t.querySelector("button"),s=Array.from(t.querySelectorAll("li")),u="";function i(){u="",o.value="Waiting",o.className="",s.forEach((g)=>{g.className="",g.querySelector("small").textContent=""})}n.onclick=()=>{r.replaceChildren(),n.disabled=!0,i()};function a(g){let{id:f,stage:h,message:c,ms:l,error:d}=g.detail;if(h==="sdk"||!u)i(),u=f;let p=Math.round(l)+" ms";if(u===f){let S=s.find((D)=>D.dataset.step===h);if(S)S.className=d?"failed":"visited",S.querySelector("small").textContent=p;o.value=d?"Failed":h==="done"?p:"Running",o.className=d?"failed":"visited"}let m=document.createElement("div");m.className=d?"failed":"";let v=document.createElement("b");if(v.textContent=h,m.append(v,c),m.title=f+" · "+p,r.prepend(m),r.childElementCount>80)r.lastElementChild?.remove();n.disabled=!1}return window.addEventListener("alacrium:trace",a),()=>{window.removeEventListener("alacrium:trace",a),t.remove()}}if(window.frameElement?.tagName==="IFRAME"&&new URLSearchParams(location.search).has("embed")){let e=window.frameElement;document.body.classList.add("embedded"),new ResizeObserver(()=>{e.height=String(Math.ceil(document.body.getBoundingClientRect().height))}).observe(document.body)}var N=JSON.parse(document.getElementById("__platform__").textContent),T=U(document.querySelector("#graph"));document.querySelector("#host-source").href=w("host");var E=document.querySelector("main"),ee=document.querySelector("#source"),H=document.querySelector(".tools input"),z=document.querySelectorAll("nav button");G(document.querySelector("#trace"));var _,O=0,y="/invoices";async function L(){let e=++O;_?.(),_=void 0,E.replaceChildren();for(let t of z)if(t.dataset.route===y)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current");ee.href=w(y.slice(1)),document.querySelector("#path").textContent=y;try{let t=N.routes[y],r=t.slice(0,t.lastIndexOf("@")),o=N.modules[r].routes[y],{title:n,layout:s}=o;if(document.title=n,E.dataset.layout=s,document.querySelector("#page-title").textContent=n,E.textContent="Loading "+y.slice(1)+"…",await T.visit(y),e!==O)return;let u=await P(y),i=await import("@alacrium/fe-sdk");if(e!==O)return;H.disabled=!1,i.setFailure(H.checked),E.replaceChildren(),_=u.render(E,{}),T.rendered(y);let a=Object.assign({},...Array.from(document.querySelectorAll('script[type="importmap"]'),(g)=>JSON.parse(g.textContent).imports));window.frameElement?.dispatchEvent(new CustomEvent("ledgerline:render",{detail:{route:y,modules:{[r]:N.modules[r]},page:document.title,imports:{[r]:a[r],"@alacrium/fe-sdk":a["@alacrium/fe-sdk"]},exports:Object.keys(u)}}))}catch(t){if(e!==O)return;T.failed(),console.error(t);let r=document.createElement("button");r.textContent="Reload",r.onclick=L,E.replaceChildren("Couldn’t load this screen. ",r)}}for(let e of z)e.onclick=()=>{y=e.dataset.route,L()};H.onchange=L;L();
+</script>
+</head>
+<body>
+  <header class="mast">
+    <a href="../"><img src="../logo.svg" width="38" alt="">fe</a>
+    <span>Microfrontend playground</span>
+    <a id="host-source" target="_blank" rel="noopener">Host source ↗</a>
+  </header>
+  <section class="intro">
+    <h1>One website.<strong>Two microfrontends.</strong></h1>
+    <p>Switch between Invoices and Reports in Ledgerline, a sample accounting app. Select a node to inspect it.</p>
+  </section>
+  <div class="workspace">
+    <div class="ledger">
+      <div class="chrome">
+        <div class="lights" aria-hidden="true"></div>
+        <svg class="arrows" aria-hidden="true" width="46" height="18" viewBox="0 0 46 18">
+          <path d="M10 3 4 9l6 6M34 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="address">
+          <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="1.5" y="6" width="9" height="7" /><path d="M3 6V4a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span>ledgerline.alacrium.test<span id="path"></span></span>
+        </div>
+      </div>
+      <header class="brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" /><path d="M7 6v14h13M11 6v10h9M15 6v6h5" fill="none" stroke="white" stroke-width="2"/></svg>
+        Ledgerline <span id="page-title"></span>
+      </header>
+      <nav aria-label="Ledgerline">
+        <button data-route="/invoices">Invoices</button>
+        <button data-route="/reports">Reports</button>
+        <a id="source" target="_blank" rel="noopener">View source ↗</a>
+      </nav>
+      <main></main>
+    </div>
+    <aside class="inspector">
+      <div class="tools"><span>Live module graph</span><a href="#how">How it works ↓</a></div>
+      <div id="graph"></div>
+      <details><summary>API simulation and request log</summary>
+      <div class="tools">
+        <span>API simulation</span>
+        <label><input type="checkbox" role="switch" disabled> Simulate failure</label>
+      </div>
+      <div id="trace"></div>
+      <p>Open an invoice. Select a step to see its code.</p>
+      </details>
+    </aside>
+  </div>
+  <section id="how" class="explain">
+    <div><h2>What loads the screen?</h2><p>The host finds each route in <code>platform.json</code>. An import map gives the browser a URL for each module.</p></div>
+    <div><h2>What does the CDN save?</h2><p>The simulated CDN takes 480 ms on a miss and 25 ms on a hit. Reload to reset. Browsers may also reuse code locally.</p></div>
+    <div><h2>What travels between screens?</h2><p>Choose Paid in Invoices. Reports reads the same filter from the shared client.</p></div>
+  </section>
+</body>
+</html>
