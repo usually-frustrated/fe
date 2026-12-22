@@ -32,20 +32,25 @@
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px system-ui, sans-serif; display: flex; flex-direction: column; }
     .mast { border-bottom: 1px solid var(--rule); background: var(--bg); flex: none; }
-    .mast-inner { max-width: 1200px; margin: 0 auto; padding: .8rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; flex-wrap: wrap; }
-    .mast a { color: inherit; text-decoration: none; }
+    .mast-inner { max-width: 1200px; margin: 0 auto; padding: .3rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; flex-wrap: wrap; }
+    .mast a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .35rem; cursor: pointer; }
     .mast a:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .mast-title { display: flex; align-items: center; gap: .6rem; }
-    .mast-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .mast-title { gap: .6rem; }
+    .mast-right { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
     .mast-right .accent { color: var(--accent); }
     .toolbar { border-bottom: 1px solid var(--rule); background: var(--article-bg); flex: none; }
-    .toolbar-inner { max-width: 1200px; margin: 0 auto; padding: .5rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+    .toolbar-inner { max-width: 1200px; margin: 0 auto; padding: .35rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
     .controls { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
-    button, .pill { appearance: none; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); padding: .32rem .65rem; font: 600 .78rem ui-monospace, monospace; border-radius: 5px; cursor: pointer; text-decoration: none; }
+    button, .pill { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; border: 1px solid var(--rule); background: var(--bg); color: var(--ink); padding: .45rem .8rem; font: 600 .78rem ui-monospace, monospace; border-radius: 5px; cursor: pointer; text-decoration: none; }
     button:hover, .pill:hover { border-color: var(--accent); color: var(--accent); }
+    button:focus-visible, .pill:focus-visible, .mast a:focus-visible, .map-foot a:focus-visible, .viewport:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .zoom-readout { font: 600 .76rem ui-monospace, monospace; color: var(--mid); min-width: 3.4rem; text-align: center; }
     .hint { font-size: .78rem; color: var(--mid); }
     .viewport { position: relative; flex: 1; overflow: hidden; cursor: grab; touch-action: none; background: radial-gradient(circle, var(--dot) 1px, transparent 1px) 0 0 / 22px 22px, var(--bg); }
+    .map-foot { border-top: 1px solid var(--rule); background: var(--bg); flex: none; font-size: .76rem; color: var(--mid); }
+    .map-foot-inner { max-width: 1200px; margin: 0 auto; padding: .35rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; }
+    .map-foot nav { display: flex; gap: .75rem; flex-wrap: wrap; }
+    .map-foot a { color: var(--accent); font-weight: 650; text-underline-offset: 4px; padding: .25rem 0; cursor: pointer; }
     .viewport.dragging { cursor: grabbing; }
     .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
     .edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 3; }
@@ -64,11 +69,11 @@
   <header class="mast">
     <div class="mast-inner">
       <a href="../" class="mast-title"><img src="../logo.png" width="24" height="24" alt="" />fe platform · map</a>
-      <div class="mast-right">
+      <nav class="mast-right" aria-label="Primary">
         <a href="../">Home</a>
         <a href="../concepts/">Concepts</a>
         <a href="../demo/" class="accent">Demo ↗</a>
-      </div>
+      </nav>
     </div>
   </header>
   <div class="toolbar">
@@ -81,18 +86,30 @@
         <button id="reset-pos" type="button">Reset layout</button>
       </div>
       <div class="controls">
-        <span class="hint">Drag any card to move · Drag background to pan · Scroll to zoom</span>
+        <span class="hint">Drag card or background · Scroll or +/− to zoom · Arrow keys to pan</span>
         <button id="export-json" type="button">Export JSON</button>
         <a class="pill" href="./fe.canvas" target="_blank" rel="noopener">fe.canvas ↗</a>
         <a class="pill" href="./fe.canvas.svg" target="_blank" rel="noopener">SVG ↗</a>
       </div>
     </div>
   </div>
-  <main id="viewport" class="viewport" aria-label="Interactive fe JSON Canvas viewer">
+  <main id="viewport" class="viewport" tabindex="0" aria-label="Interactive fe architecture map. Use arrow keys to pan, plus or minus to zoom, 0 to fit.">
+    <h1 class="visually-hidden">fe Architecture Map</h1>
     <div id="stage" class="stage">
-      <svg id="edges" class="edges"></svg>
+      <svg id="edges" class="edges" aria-hidden="true"></svg>
     </div>
   </main>
+  <footer class="map-foot">
+    <div class="map-foot-inner">
+      <span>fe architecture canvas</span>
+      <nav aria-label="Footer">
+        <a href="../">Home</a>
+        <a href="../concepts/">Concepts</a>
+        <a href="../demo/">Demo</a>
+        <a href="../reference.html">Reference</a>
+      </nav>
+    </div>
+  </footer>
   <script>
     const vp = document.getElementById("viewport");
     const stage = document.getElementById("stage");
@@ -277,6 +294,16 @@
     const stop = () => { panning = false; vp.classList.remove("dragging"); };
     vp.addEventListener("pointerup", stop);
     vp.addEventListener("pointercancel", stop);
+    vp.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 96 : 48;
+      if (e.key === "ArrowLeft") { vx += step; applyView(); e.preventDefault(); }
+      else if (e.key === "ArrowRight") { vx -= step; applyView(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { vy += step; applyView(); e.preventDefault(); }
+      else if (e.key === "ArrowDown") { vy -= step; applyView(); e.preventDefault(); }
+      else if (e.key === "+" || e.key === "=") { zoomAt(1.2, vp.clientWidth / 2, vp.clientHeight / 2); e.preventDefault(); }
+      else if (e.key === "-") { zoomAt(1 / 1.2, vp.clientWidth / 2, vp.clientHeight / 2); e.preventDefault(); }
+      else if (e.key === "0") { fit(); e.preventDefault(); }
+    });
     window.addEventListener("resize", fit);
 
     fetch("./fe.canvas").then((r) => r.json()).then((data) => {

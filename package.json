@@ -2,13 +2,12 @@
   "name": "fe-platform",
   "version": "0.2.3",
   "private": true,
-  "workspaces": ["packages/*", "sandbox/*", "toolkit/*"],
+  "workspaces": ["packages/*", "toolkit/*"],
   "scripts": {
     "sync-versions": "bun run scripts/sync-versions.ts",
     "postinstall": "bun run sync-versions",
     "typecheck": "nx run-many -t typecheck",
-    "build": "nx run-many -t build --projects=@fe/core,@fe/cli,@fe/runtime",
-    "sandbox:build": "nx run-many -t build --projects=sandbox-*"
+    "build": "nx run-many -t build --projects=@fe/core,@fe/cli,@fe/runtime"
   },
   "devDependencies": {
     "@fe/cli": "workspace:*",

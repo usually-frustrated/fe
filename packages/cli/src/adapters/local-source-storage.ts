@@ -2,12 +2,7 @@ import { join } from "path";
 import { cpSync, mkdirSync, existsSync, readdirSync, readFileSync } from "fs";
 import type { SourceStorage } from "@fe/core";
 
-/**
- * Default local filesystem SourceStorage adapter.
- * Stores uploaded MFE source files at `<root>/<sourcesDir>/<slug>/<version>/`.
- * This is the zero-config backend suitable for POC deployments.
- * For production, swap this with an S3, Cloudflare R2, or CDN-backed adapter.
- */
+/** Local filesystem SourceStorage adapter storing files at `<root>/<sourcesDir>/<slug>/<version>/`. */
 
 function walkDir(current: string, prefix: string, results: string[]): void {
   for (const entry of readdirSync(current, { withFileTypes: true })) {
@@ -34,7 +29,9 @@ export function createLocalSourceStorage(root: string, sourcesDir: string): Sour
   return {
     async upload(slug, version, srcDir) {
       const dest = pkgPath(slug, version);
-      mkdirSync(dest, { recursive: true });
+      mkdirSync(pkgPath(slug, "."), { recursive: true });
+      if (existsSync(dest)) throw new Error(`Source already published: ${slug}@${version}. Choose a new version.`);
+      mkdirSync(dest);
       cpSync(srcDir, dest, { recursive: true });
       return join(sourcesDir, slug, version);
     },

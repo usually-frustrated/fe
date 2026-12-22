@@ -190,6 +190,11 @@
                     transform: rotate(360deg);
                 }
             }
+            @media (prefers-reduced-motion: reduce) {
+                .hero-logo {
+                    animation: none;
+                }
+            }
             .hero-left h1 {
                 font-size: clamp(1.65rem, 2.75vw, 2.25rem);letter-spacing:-.045em;
                 line-height: 1.15;
@@ -215,7 +220,7 @@
             .hero-intro a {color:var(--accent);font-weight:700;text-underline-offset:4px}
         </style>
         <div class="hero-header-container">
-            <img src="logo.png" class="hero-logo" alt="" />
+            <img src="logo.png" class="hero-logo" width="80" height="80" fetchpriority="high" alt="" />
             <h1>
                 <span class="light">Open-standard microfrontends,</span>
                 <strong>built for governance that scales.</strong>
@@ -233,7 +238,7 @@
         name="HeroCard"
         slot="right"
         data-char="⧉"
-        style="border: 2px solid var(--card-a); color: var(--card-a)"
+        style="border: 2px solid var(--card-a); color: var(--card-a-text, var(--card-a))"
     >
         <span slot="label"><a href="#how">01 · How it works</a></span>
         <span slot="desc"
@@ -247,7 +252,7 @@
         name="HeroCard"
         slot="right"
         data-char="۞"
-        style="border: 2px solid var(--card-b); color: var(--card-b)"
+        style="border: 2px solid var(--card-b); color: var(--card-b-text, var(--card-b))"
     >
         <span slot="label"><a href="#parts">02 · Parts of fe</a></span>
         <span slot="desc"
@@ -261,7 +266,7 @@
         name="HeroCard"
         slot="right"
         data-char="⎔"
-        style="border: 2px solid var(--card-c); color: var(--card-c)"
+        style="border: 2px solid var(--card-c); color: var(--card-c-text, var(--card-c))"
     >
         <span slot="label"><a href="#when">03 · When to use fe</a></span>
         <span slot="desc"
@@ -275,7 +280,7 @@
         name="HeroCard"
         slot="right"
         data-char="✺"
-        style="border: 2px solid var(--card-d); color: var(--card-d)"
+        style="border: 2px solid var(--card-d); color: var(--card-d-text, var(--card-d))"
     >
         <span slot="label"><a href="concepts/">04 · Concepts</a></span>
         <span slot="desc"

@@ -29,7 +29,6 @@ async function publish(ctx: CliContext, hooks: Hooks, target: string): Promise<v
   const declared = readFeDeps(dir);
   console.log(`[fe publish] Pre-flight build for ${target}...`);
 
-  // Try .ts then .tsx for the entry point
   let entryFile = join(srcDir, "index.ts");
   if (!existsSync(entryFile)) {
     entryFile = join(srcDir, "index.tsx");

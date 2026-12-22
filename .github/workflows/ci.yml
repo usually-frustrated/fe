@@ -26,9 +26,9 @@ jobs:
       - name: Typecheck packages
         run: bunx nx run-many -t typecheck --projects=@fe/core,@fe/specifier,@fe/cli,@fe/runtime,@fe/compiler,@fe/jit-plugin-solid
 
-  sandbox:
+  verify:
     runs-on: ubuntu-latest
-    name: Sandbox (typecheck + build)
+    name: Verify (tests + toolkit)
     needs: packages
     steps:
       - uses: actions/checkout@v4
@@ -43,12 +43,9 @@ jobs:
           restore-keys: bun-
       - name: Install
         run: bun install
-      - name: Typecheck sandbox
-        run: bunx nx run-many -t typecheck --projects=@conqueso/fe-mfe-a,@conqueso/fe-mfe-b,host-app,@fe/fe-devtools
-      - name: Build sandbox
-        run: |
-          cd sandbox
-          bun fe check mfe-a
-          bun fe check mfe-b
-          bun fe check ../toolkit/devtools
-          bun fe check host-app
+      - name: Test packages
+        run: bun test packages/runtime packages/cli packages/compiler
+      - name: Typecheck devtools
+        run: bunx nx run @fe/fe-devtools:typecheck
+      - name: Check devtools
+        run: bun fe check toolkit/devtools
