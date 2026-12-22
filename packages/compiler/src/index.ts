@@ -72,15 +72,34 @@ export interface JITBundlerOptions {
   jitPlugins?: JitPlugin[];
   buildProfiles?: Record<string, BuildProfile>;
   allowedVersions?: (slug: string, version: string) => boolean | Promise<boolean>;
+  maxConcurrentCompiles?: number;
 }
 
 type CacheEntry = { js: string };
+
+function createLimiter(max: number) {
+  let active = 0;
+  const queue: Array<() => void> = [];
+  return async <T>(fn: () => Promise<T>): Promise<T> => {
+    if (active >= max) {
+      await new Promise<void>((resolve) => queue.push(resolve));
+    }
+    active += 1;
+    try {
+      return await fn();
+    } finally {
+      active -= 1;
+      queue.shift()?.();
+    }
+  };
+}
 
 async function jitHandle(
   req: Request,
   storage: SourceStorage,
   cache: Map<string, CacheEntry>,
   inFlight: Map<string, Promise<Response>>,
+  limit: <T>(fn: () => Promise<T>) => Promise<T>,
   external: string[],
   jitPlugins: JitPlugin[],
   buildProfiles: Record<string, BuildProfile>,
@@ -121,7 +140,7 @@ async function jitHandle(
   const pending = inFlight.get(cacheKey);
   if (pending) return (await pending).clone();
 
-  const task = compileForRequest(storage, cache, cacheKey, slug, version, filePath, external, jitPlugins, profile);
+  const task = limit(() => compileForRequest(storage, cache, cacheKey, slug, version, filePath, external, jitPlugins, profile));
   inFlight.set(cacheKey, task);
   try {
     return (await task).clone();
@@ -200,9 +219,10 @@ async function compileForRequest(
 }
 
 export function createJITBundler(options: JITBundlerOptions) {
-  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [], buildProfiles = {}, allowedVersions } = options;
+  const { storage, external = ["@*/fe-*", "fe-*"], jitPlugins = [], buildProfiles = {}, allowedVersions, maxConcurrentCompiles = 6 } = options;
   const cache = new Map<string, CacheEntry>();
   const inFlight = new Map<string, Promise<Response>>();
+  const limit = createLimiter(Math.max(1, maxConcurrentCompiles));
 
-  return { handle: (req: Request) => jitHandle(req, storage, cache, inFlight, external, jitPlugins, buildProfiles, allowedVersions) };
+  return { handle: (req: Request) => jitHandle(req, storage, cache, inFlight, limit, external, jitPlugins, buildProfiles, allowedVersions) };
 }

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fe.frustrated.dev/schemas/v1/module.schema.json",
+  "title": "FeModuleConfig",
+  "description": "Local developer metadata and platform pointer for an fe module repo (fe.json or .config/fe.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "platform": {
+      "type": "string",
+      "description": "Platform config URI (local path, github:owner/repo, github:host/owner/repo#ref, or https://...)."
+    },
+    "description": { "type": "string" },
+    "screenshots": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "mocks": { "type": "object" },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

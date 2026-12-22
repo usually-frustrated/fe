@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import type { FePlatformConfig } from "@fe/core";
+import { loadModuleConfig } from "./module-config";
 import { parsePlatformUri } from "./platform-uri";
 import { computeHash } from "./provenance";
 
@@ -167,11 +168,12 @@ export async function loadPlatformConfig(
   fetchImpl: typeof fetch = fetch,
 ): Promise<LoadedPlatform | null> {
   const cached = readCachedPlatform(root);
-  const uri = flagUri ?? process.env.FE_PLATFORM_URL ?? cached?.uri;
+  const modCfg = loadModuleConfig(root);
+  const uri = flagUri ?? process.env.FE_PLATFORM_URL ?? modCfg?.config.platform ?? cached?.uri;
   if (!uri) return null;
 
   const loaded = await fetchPlatformConfig(root, uri, cached, fetchImpl);
-  if (cached && (!loaded.notModified || cached.uri !== loaded.uri)) {
+  if ((cached || modCfg?.config.platform) && (!loaded.notModified || !cached || cached.uri !== loaded.uri)) {
     writeCachedPlatform(root, {
       uri: loaded.uri,
       etag: loaded.etag,

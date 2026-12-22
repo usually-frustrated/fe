@@ -98,9 +98,9 @@
       "x": 960,
       "y": 565,
       "width": 340,
-      "height": 215,
+      "height": 225,
       "color": "3",
-      "text": "**Build Server (`@fe/compiler`)**\nClean URL: `/bundle/<profile>/<slug>/<ver>/<file>`\n- In-flight dedup + concurrency cap (planned)\n- `allowedVersions` + cache purge on Bun/plugin change\n- HTTP `Link: rel=modulepreload` / `103 Early Hints` from BOM\n- Logs `bunVersion` + `jitPlugins` for audit"
+      "text": "**Build Server (`@fe/compiler`)**\nClean URL: `/bundle/<profile>/<slug>/<ver>/<file>`\n- In-flight dedup + concurrency cap (`maxConcurrentCompiles`)\n- Short browser `max-age` + `ETag` + long CDN `s-maxage`\n- HTTP `Link: rel=modulepreload` / `103 Early Hints`\n- `allowedVersions` + logs `bunVersion` + `jitPlugins`"
     },
     {
       "id": "host-app",
@@ -110,7 +110,7 @@
       "width": 470,
       "height": 195,
       "color": "4",
-      "text": "**Host App & Runtime (`@fe/runtime`)**\nReads `platform.json`, resolves transitive deps via `resolveDependencyGraph` (throws on semver conflicts), injects `<script type=\"importmap\">`, mounts `render()`.\n- **NATIVES** sits *on top*: optional swappable sign-in, telemetry, feature flags."
+      "text": "**Host App & Runtime (`@fe/runtime`)**\nReads `platform.json`, resolves deps, injects `<script type=\"importmap\">`, mounts `render()`.\n- Under strict one-version policy (`deps.json`), conflict solver simplifies away once enforced.\n- **NATIVES** sits *on top*: optional swappable sign-in, telemetry, feature flags."
     },
 
     {
@@ -160,9 +160,9 @@
       "x": 910,
       "y": 1190,
       "width": 560,
-      "height": 215,
+      "height": 225,
       "color": "2",
-      "text": "**Open Verdicts**\n- **#1 CSS/globals:** baseline only; teams solve fully\n- **#2 Error boundaries:** docs + community plugins\n- **#3 Open-tab skew:** backwards-compat guideline\n- **#4 Bun upgrades:** fall forward until measured\n- **#5 Compile storm:** SOLVED (dedup + `allowedVersions`)\n- **#6 Raw source leaks:** strict allowlist in `fe publish`\n- **#7 Source maps:** stay out of the way\n- **#8 Private `github:`:** reuse git auth · Edge `fe serve`"
+      "text": "**Locked Decisions & Open Verdicts**\n- **One-version policy (#17/#21):** deliberate lockstep accountability > Jira tickets\n- **Bundle cache (#18/#21):** clean URL + short browser `max-age` + `ETag` + long CDN `s-maxage`\n- **Compile cap (#19):** DONE (dedup + `maxConcurrentCompiles`)\n- **Waterfalls (#20):** HTTP `Link: rel=modulepreload` / `103 Early Hints`\n- **#1 CSS / #2 Errors / #3 Skew / #7 Maps:** stay minimal; teams own edge cases\n- **#6 Publish BOM:** `pending` -> files -> `complete` (`.env` skipped)"
     }
   ],
   "edges": [
