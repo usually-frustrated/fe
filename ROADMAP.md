@@ -18,16 +18,17 @@ No dates or time estimates here. This document records where `fe` came from, whe
 
 Work is grouped into **sequential** steps (each unlocks the next) and **parallel** tracks (can happen independently once the sequence reaches them).
 
-### Stage 1 — Finish wiring what is already designed (sequential)
+### Stage 1 — Finish wiring what is already designed (DONE)
 
 1. ~~**Wire `--platform` and `fe --platform <uri> init`.**~~ Done: `.fe/platform.json` cache (gitignored) with `ETag` / `If-None-Match` (`304`) revalidation and `github:` / `http(s)` / local file support.
-2. **Wire `--target` and `--profile` flags into `preview`, `activate`, `rollback`, and `serve`.**
-3. **Record `Provenance` on every output.** Store `{ platform, configHash, inputHash, target, profile, actor }` on published versions, previews, releases, and JIT bundle metadata.
-4. **Enforce `fe.config.json` separation.** Split platform config (strict, centrally owned) from `FeModuleConfig` (local developer metadata only).
+2. ~~**Wire `--target` and `--profile` flags into `preview`, `activate`, `rollback`, and `serve`.**~~ Done (`09d683f`, `cf1bfaf`).
+3. ~~**Record `Provenance` on every output.**~~ Done on publish/preview/activate/rollback (`cf1bfaf`) + `ETag`/`304`/`Link: rel=modulepreload` + `X-Fe-Bun-Version`/`X-Fe-Jit-Plugins` headers in `@fe/compiler`.
+4. ~~**Enforce `fe.config.json` separation.**~~ Done: `@fe/core` JSON Schemas (`platform.schema.json`, `module.schema.json`), `fe.json` auto-loader, and publish BOM skipping `.env`/`.env.*`/`node_modules` (`86800a0`, `cf1bfaf`).
 
-### Stage 2 — Streamline the developer workflow (parallel with Stage 1 once #1 lands)
+### Stage 2 — Streamline the developer workflow (in progress)
 
-- **Remove `fe build`, `fe new` templates, and `fe link` from core.** Keep "write and serve"; move compilation into `jitPlugins`.
+- ~~**Remove `fe new` templates and `fe link` from core.**~~ Done (`418c851`). `sandbox/` removed after extracting `Alacrium-Technologies/alacrium-sdk` (`c8b705a`).
+- **Remove `fe build` once host app serves source-first.** Have `fe serve` serve/compile the host app directly (initial import map burned into HTML, CORS, CSP nonces) so `dist/` goes away.
 - **Make `fe check` the setup validator.** Verify any existing TypeScript module satisfies the `fe` contract and org plugin rules.
 - **Types-only `.d.ts` cache in `fe dev`.** Fetch `.d.ts` files for consumed modules into a live cache folder so editors and LSPs work without sibling repos or `file:` devDependencies.
 - **Highlight `fe dev` / `fe serve` parity.** One JIT server path for local dev and production.
@@ -41,6 +42,8 @@ Work is grouped into **sequential** steps (each unlocks the next) and **parallel
 
 ### Stage 4 — Innovate beyond the core (open, after Stage 3)
 
+- **Module phases & pluggable per-chunk vendor bundler (`VISION.md` `#24`).** Enforce `incubation`, `stable`, `deprecating`, `obsolete` (with one-version checks on top-level + matching `peerDependencies` even in `incubation`, explicit subpath entries, `103` + `200` `Link: rel=modulepreload`, and opt-in legacy import-map-less target adapter).
+- **Reporting (`VISION.md` `#23`).** Non-blocking duplicate transitive dependency analysis (who pulls what version and estimated extra bytes).
 - **Richer deploy target extensions.** Standardize per-target overrides for **telemetry**, **CDN** rules, **domain/origin**, **storage**, and **JIT plugins**.
 - **NATIVES.** Turn the optional capability-sharing layer (`docs/standards/natives.md`) into small, testable examples once two real modules need swappable sign-in, telemetry, or feature flags.
 - **Cross-repo contract checks & observability.** Automated breaking-change checks across declared consumers and per-module runtime timing/error attribution.
