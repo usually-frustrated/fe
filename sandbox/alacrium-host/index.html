@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledgerline · fe</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/trace.css">
+  <link rel="stylesheet" href="/graph.css">
+  <script id="__platform__" type="application/json">PLATFORM_JSON</script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <a href="/" class="mast-title"><img src="/logo.png" width="26" height="26" alt="">fe platform · docs</a>
+      <div class="mast-right">
+        <a href="/concepts/">Concepts</a>
+        <a id="host-source" target="_blank" rel="noopener">Host source ↗</a>
+      </div>
+    </div>
+  </header>
+  <section class="intro">
+    <div class="intro-inner">
+      <h1>One host app. <strong>Two microfrontends.</strong></h1>
+      <p>Switch between Invoices and Reports in Ledgerline. Select a node in the module graph to inspect it.</p>
+    </div>
+  </section>
+  <div class="workspace">
+    <div class="ledger">
+      <div class="chrome">
+        <div class="lights" aria-hidden="true"></div>
+        <svg class="arrows" aria-hidden="true" width="46" height="18" viewBox="0 0 46 18">
+          <path d="M10 3 4 9l6 6M34 3l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="address">
+          <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.3">
+            <rect x="1.5" y="6" width="9" height="7" /><path d="M3 6V4a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span>ledgerline.alacrium.test<span id="path"></span></span>
+        </div>
+      </div>
+      <header class="brand">
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" /><path d="M7 6v14h13M11 6v10h9M15 6v6h5" fill="none" stroke="white" stroke-width="2"/></svg>
+        Ledgerline <span id="page-title"></span>
+      </header>
+      <nav aria-label="Ledgerline">
+        <button data-route="/invoices">Invoices</button>
+        <button data-route="/reports">Reports</button>
+        <a id="source" target="_blank" rel="noopener">View source ↗</a>
+      </nav>
+      <main></main>
+    </div>
+    <aside class="inspector">
+      <div class="tools"><span>Live module graph</span><a href="#how">How it works ↓</a></div>
+      <div id="graph"></div>
+      <details><summary>API simulation and request log</summary>
+      <div class="tools">
+        <span>API simulation</span>
+        <label><input type="checkbox" role="switch" disabled> Simulate failure</label>
+      </div>
+      <div id="trace"></div>
+      <p>Open an invoice. Select a step to see its code.</p>
+      </details>
+    </aside>
+  </div>
+  <section id="how" class="explain">
+    <div><h2>What loads the screen?</h2><p>The host finds each route in <code>platform.json</code>. An import map gives the browser a URL for each module.</p></div>
+    <div><h2>What does the CDN save?</h2><p>The simulated CDN takes 480 ms on a miss and 25 ms on a hit. Reload to reset. Browsers may also reuse code locally.</p></div>
+    <div><h2>What travels between screens?</h2><p>Choose Paid in Invoices. Reports reads the same filter from the shared client.</p></div>
+  </section>
+</body>
+</html>
