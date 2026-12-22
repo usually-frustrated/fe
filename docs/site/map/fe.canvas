@@ -90,7 +90,7 @@
       "width": 330,
       "height": 205,
       "color": "4",
-      "text": "**4 Responsibilities (split from `platform.json`)**\n- **Rules** (`fe.config.json`): plugins, profiles, targets, auth\n- **Deps** (`deps.json`): strict one-version policy (no escape hatch)\n- **Catalog** (`catalog.json`): immutable BOM (`pending` -> files -> `complete`)\n- **Selection** (`selection.json`): what is live (swappable for GrowthBook / LaunchDarkly)"
+      "text": "**4 Responsibilities (split from `platform.json`)**\n- **Rules** (`fe.config.json`): plugins, profiles, targets, auth\n- **Deps** (`deps.json`): strict one-version policy for 3p + internal (no escape hatch)\n- **Catalog** (`catalog.json`): immutable BOM (`pending` -> files -> `complete`)\n- **Selection** (`selection.json`): what is live (swappable for GrowthBook / LaunchDarkly)"
     },
     {
       "id": "build-server",
@@ -98,9 +98,9 @@
       "x": 960,
       "y": 565,
       "width": 340,
-      "height": 205,
+      "height": 215,
       "color": "3",
-      "text": "**Build Server (`@fe/compiler`)**\nCompiles TS to ESM on first request; CDN caches repeats.\n- Route: `/bundle/<profile>/<slug>/<ver>/<file>`\n- In-flight dedup: 100 cold hits = 1 compile\n- `allowedVersions`: rejects unregistered versions"
+      "text": "**Build Server (`@fe/compiler`)**\nClean URL: `/bundle/<profile>/<slug>/<ver>/<file>`\n- In-flight dedup + concurrency cap (planned)\n- `allowedVersions` + cache purge on Bun/plugin change\n- HTTP `Link: rel=modulepreload` / `103 Early Hints` from BOM\n- Logs `bunVersion` + `jitPlugins` for audit"
     },
     {
       "id": "host-app",
