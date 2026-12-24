@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A reason to trust it · fe concepts</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./concepts.css">
+</head>
+<body>
+  <header><nav aria-label="Site">
+    <a href="../"><img src="../logo.svg" width="34" height="34" alt="">fe</a>
+    <a href="./">Concepts</a><a href="../demo/">Ledgerline ↗</a>
+  </nav></header>
+  <main class="reader">
+  <aside aria-label="Topics"><div><a href="./identity.html"><i>01</i>Module names</a><a href="./contracts.html"><i>02</i>Exports</a><a href="./composition.html"><i>03</i>Composition</a><a href="./trust.html" aria-current="page"><i>04</i>Trust</a><a href="./dependencies.html"><i>05</i>Dependencies</a><a href="./natives.html"><i>06</i>NATIVES</a><a href="./source.html"><i>07</i>Source delivery</a><a href="./graph.html"><i>08</i>Module graph</a><a href="./instrumentation.html"><i>09</i>Tracing</a><a href="./agents.html"><i>10</i>Coding agents</a></div><div><a href="./identity.html#build"><i>01</i>Module names</a><a href="./contracts.html#build"><i>02</i>Exports</a><a href="./composition.html#build"><i>03</i>Composition</a><a href="./trust.html#build" aria-current="page"><i>04</i>Trust</a><a href="./dependencies.html#build"><i>05</i>Dependencies</a><a href="./natives.html#build"><i>06</i>NATIVES</a><a href="./source.html#build"><i>07</i>Source delivery</a><a href="./graph.html#build"><i>08</i>Module graph</a><a href="./instrumentation.html#build"><i>09</i>Tracing</a><a href="./agents.html#build"><i>10</i>Coding agents</a></div><div><a href="./identity.html#standard"><i>01</i>Module names</a><a href="./contracts.html#standard"><i>02</i>Exports</a><a href="./composition.html#standard"><i>03</i>Composition</a><a href="./trust.html#standard" aria-current="page"><i>04</i>Trust</a><a href="./dependencies.html#standard"><i>05</i>Dependencies</a><a href="./natives.html#standard"><i>06</i>NATIVES</a><a href="./source.html#standard"><i>07</i>Source delivery</a><a href="./graph.html#standard"><i>08</i>Module graph</a><a href="./instrumentation.html#standard"><i>09</i>Tracing</a><a href="./agents.html#standard"><i>10</i>Coding agents</a></div></aside>
+  <article>
+    <span id="understand"></span><span id="build"></span><span id="standard"></span>
+    <a class="tag" href="./">Concepts</a> / Trust
+    <h1>Trust</h1>
+    <div class="depth"><a href="#understand">Understand</a><a href="#build">Build</a><a href="#standard">Explore internals</a></div>
+    <div class="flow">Request → Permission → Data</div>
+    <div class="understand">
+      <h2>Who can put code on the page?</h2><p class="lead">A CSV library loaded by Invoices runs alongside customer data.</p>
+      <p>A familiar name alone cannot prove who supplied the code.</p><p>A new record would link the publisher and reviewed source to the delivered file.</p>
+      <div class="today"><strong>In fe today</strong>Ledgerline uses local modules. Its simulated permissions protect no real data.</div>
+    </div>
+    <div class="build">
+      <h2>Check access</h2><p>Ledgerline simulates an API permission check. Module approval is separate.</p>
+      <pre><code>const tenant = authorize(target.domain)
+const rows = read(tenant, target.id)</code></pre>
+      
+      <a href="../demo/" target="_blank" rel="noopener">Try Ledgerline, an accounting demo ↗</a><p>Open the API log, then an invoice. Find the permission check before the read.</p>
+      
+    </div>
+    <div class="standard"><h3>Draft standard · Trust and provenance</h3><h2>Gap</h2>
+<p>Who published a module, and which inputs produced it?</p>
+<h2>Proposed contract</h2>
+<p>A new <strong>provenance record</strong> would bind a module identity, publisher, immutable input reference and output digest to an authenticated statement. For compiled modules, include the <a href="./source.html#standard">build inputs</a>. For external assets, record the resolved origin and digest. Mark unknown source explicitly.</p>
+<p>A host defines which publishers and origins it accepts. Verify the statement and the publisher's authority for the module before activation. Verify bytes against the trusted digest before execution. An origin or a matching hash alone cannot establish publisher authority.</p>
+<h2>Example</h2>
+<p>A new Ledgerline policy would allow the Reports team to publish Reports. A valid statement from that team for the host shell would still fail authorization.</p>
+<h2>Conformance checks</h2>
+<ul>
+<li>Change one byte of an approved asset. Verify that execution stops.</li>
+<li>Substitute a publisher outside the allowed scope. Verify that activation fails.</li>
+<li>Supply a CDN asset without build evidence. Verify that its source remains unknown.</li>
+</ul>
+<h2>In fe today</h2>
+<p>The <a href="https://github.com/usually-frustrated/fe/blob/main/packages/core/src/types.ts">manifest types</a> describe module URLs and dependencies. The <a href="https://github.com/usually-frustrated/fe/blob/main/packages/runtime/src/platform.ts">runtime</a> constructs import maps without checking publisher statements.</p>
+<h2>Features</h2>
+<p>The new records would support release audits, external module admission and investigation of unexpected changes.</p>
+</div>
+    <p class="related">Related · <a href="./instrumentation.html#build">Tracing / Trace a failure ↗</a></p>
+  </article>
+</main>
+  <footer><nav aria-label="Reading order"><a href="./composition.html">← An open door</a><a href="./dependencies.html">One choice, many consumers →</a></nav></footer>
+</body>
+</html>

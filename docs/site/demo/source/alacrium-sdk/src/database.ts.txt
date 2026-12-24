@@ -1,0 +1,25 @@
+export type Row = {
+  id: string;
+  customer: string;
+  date: string;
+  amount: number;
+  status: "Paid" | "Pending" | "Overdue";
+};
+
+const invoices: (Row & { tenant: string })[] = [
+  { tenant: "acme", id: "INV-1048", customer: "Forma Studio", date: "2026-12-16", amount: 3250, status: "Pending" },
+  { tenant: "acme", id: "INV-1047", customer: "Northwind Labs", date: "2026-12-14", amount: 4800, status: "Paid" },
+  { tenant: "acme", id: "INV-1046", customer: "Cedar Supply", date: "2026-12-11", amount: 1275.50, status: "Paid" },
+  { tenant: "acme", id: "INV-1045", customer: "Alloy Works", date: "2026-12-09", amount: 7200, status: "Pending" },
+  { tenant: "acme", id: "INV-1044", customer: "Linear Coffee", date: "2026-12-04", amount: 945, status: "Paid" },
+  { tenant: "acme", id: "INV-1043", customer: "Summit Design", date: "2026-11-25", amount: 3600, status: "Overdue" },
+  { tenant: "acme", id: "INV-1042", customer: "Lumen Press", date: "2026-11-19", amount: 2250, status: "Paid" },
+  { tenant: "acme", id: "INV-1041", customer: "Vale Interiors", date: "2026-11-12", amount: 1625, status: "Overdue" },
+  { tenant: "other", id: "INV-1040", customer: "Quartz", date: "2026-11-03", amount: 400, status: "Paid" },
+];
+
+export function select(tenant: string, id?: string): Row[] {
+  return invoices
+    .filter(row => row.tenant === tenant && (!id || row.id === id))
+    .map(({ tenant, ...row }) => row);
+}

@@ -1,3 +1,4 @@
+import { snapshot } from "../deployment/compose";
 import { join } from "path";
 import type { Plugin, CliContext, BuildOptions, Hooks } from "@fe/core";
 import { readFeDepKeys } from "../helpers";
@@ -35,7 +36,7 @@ export async function buildTarget(ctx: CliContext, hooks: Hooks, target: string,
 
 async function buildShell(ctx: CliContext, hooks: Hooks, shellDir: string): Promise<void> {
   const dir = join(ctx.root, shellDir);
-  const config = await ctx.adapters.manifest.read();
+  const config = snapshot(await ctx.adapters.manifest.read());
 
   let options: BuildOptions = {
     entrypoints: [join(dir, "src", "index.ts")],
@@ -56,7 +57,7 @@ async function buildShell(ctx: CliContext, hooks: Hooks, shellDir: string): Prom
   }
 
   const template = await Bun.file(join(dir, "index.html")).text();
-  const configTag = `<script id="__platform__" type="application/json">\n  ${JSON.stringify(config, null, 2)}\n  </script>`;
+  const configTag = `<script id="__platform__" type="application/json">\n  ${JSON.stringify(config, null, 2).replaceAll("<", "\\u003c")}\n  </script>`;
   const html = template.replace("<!-- __PLATFORM_CONFIG__ -->", configTag);
   await Bun.write(join(dir, "dist", "index.html"), html);
 

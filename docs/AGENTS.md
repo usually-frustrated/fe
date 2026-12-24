@@ -1,9 +1,52 @@
 # ⚯ fe-platform · docs · agent-ref
 
+Ledgerline examples: `modules[name].routes[path]` owns title + layout. `sandbox/alacrium-host/configs/platform.json` → site build → generated `configs/runtime.json` for CLI. Core runtime still consumes route strings.
+
+## Platform design reviews
+
+Applies to platform design changes. Keep one hand-authored record in `site/concepts/design.html`. Update affected sections and `#log`. Share a verified tunnel deep link and the delta. Separate current behavior from proposals and unrun drills.
+
+## Documentation philosophy
+
+Applies to every new or revised docs page, including demos and generated chapters.
+
+Open with the reader’s problem and one concrete benefit. Show the action and result nearby. Label future designs where readers encounter them. Keep the homepage transcript checked by `docs/verify-publish.ts`. Every page is a first page. Give each paragraph one job. Remove repeated explanations before cutting examples, caveats or checks. Each depth, paragraph, demo and code sample must make sense when linked directly. Introduce the local task and needed inputs where they appear. Reuse Ledgerline (Invoices, Reports, shared SDK, Alacrium host) without assuming readers know the app. Show an observable result. Mark hypothetical features explicitly. Keep production conventions distinct from demo extensions.
+
+Review loop: change one small example → check the direct URL in the working tree → share a verified tunnel link → iterate. No commit or deployment needed. Run broader checks before delivery.
+
+Start with one thing the reader wants to do. Name the problem in plain language and show the smallest useful result. A single module is a complete starting point. Introduce more complexity only when the reader needs it.
+
+**One module → two modules → two teams → many teams → one organization.** Readers can stop anywhere. Each step should solve a problem of its own.
+
+### Three depths on the same page
+
+Grid rows = topics in chapter order. Columns = normal links to the chapter, `#build`, `#standard`. Keep sidebar links at the active depth via CSS. Related links may change both topic and depth.
+
+Use the same example across depths. Default to **Understand**. Let readers jump directly to any depth and return without losing their place or resetting the demo.
+
+- **Understand** → What problem does this solve? Show the outcome before naming the mechanism. Assume no prior knowledge of `fe`.
+- **Build** → How do I try it? Give the smallest working example, prerequisites, commands and an observable result. State what the demo simulates.
+- **Explore internals** → How does it work? Follow the example through the relevant configuration, contracts and runtime. Explain tradeoffs, failure cases and sources of evidence. Link the draft standard where applicable.
+
+Keep the first answer short. Move optional detail deeper. Label proposals explicitly and describe what a new feature would do. Only working behavior belongs in runnable instructions.
+
+### Visual review for every page
+
+Ask which question a reader could answer faster by seeing it. Include a visual when it clarifies a relationship, sequence, state change or ownership boundary. A short example or a single command can stand alone.
+
+- Use a small node graph for dependencies, a sequence for order, or an interactive example for changes over time. Use Mermaid fenced blocks for Markdown diagrams.
+- Reveal detail with the reading depth. For Ledgerline, first show a route opening Invoices. Then show the route mapping. Finally trace resolution through the import map to the SDK shared with Reports.
+- Keep positions stable during interaction. Highlight the active path and fade unrelated details. Distinguish configured, loaded, rendered and simulated activity.
+- Add a short text equivalent. Check phone layouts, both color schemes and keyboard access. Preserve meaning without color or motion.
+
+Before publishing, verify that a newcomer can explain the result, a builder can reproduce it and an experienced reader can trace it to evidence.
+
 ## topology
 
 ```
 docs/site/
+├─ concepts/           chapter HTML + index.html + consumers.json + inspect.ts.txt generated ← docs/concepts.ts + docs/standards/*.md + CLI inspect.ts · bun docs/build-concepts.ts · concepts.css + pilot.html + design.html hand-authored
+├─ demo/               generated ← sandbox/alacrium-* · regenerate via bun run --cwd sandbox/alacrium-host site · no manual edits
 ├─ fragments/          content sections · fetched on demand
 │  ├─ header.html      sticky top bar · logo
 │  ├─ hero.html        hero section · nav cards
@@ -12,7 +55,8 @@ docs/site/
 │  ├─ platform-eng.html
 │  └─ tutorials.html
 ├─ _headers            cloudflare cache optimization rules
-├─ index.html          shell · ALL logic inlined · no external .css/.js
+├─ index.html          homepage · home.css · compact Ledgerline embed
+├─ reference.html      full guides · nav-* anchors · shell-layout.css
 └─ favicon.png / logo.png  assets
 ```
 

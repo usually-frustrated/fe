@@ -13,6 +13,7 @@ CLAUDE.md→symlink→here
 │  ├─ compiler/         @fe/compiler          v0.2.3  MFE bundler + JIT bundler (published)
 │  ├─ specifier/        @fe/specifier         v0.2.3  MFE specifier utilities (published)
 │  └─ jit-plugin-solid/ @fe/jit-plugin-solid  v0.2.3  JIT plugin: Solid.js JSX (published)
+├─ sandbox/alacrium-{host,invoices,reports,sdk}/  Ledgerline · DOM MFEs → @fe/runtime + @fe/compiler JIT · API simulation in browser
 ├─ sandbox/                                           example workspace (not published)
 │  ├─ host-app/         name=host-app                 shell using @fe/runtime · builds to host-app/dist/
 │  ├─ mfe-a/            name=@conqueso/fe-mfe-a           standalone MFE (React example) · MFE-deps=∅
@@ -40,7 +41,7 @@ each package/subdir has own AGENTS.md with full local detail
 ## toolchain
 bun@latest ONLY · !node !npm !webpack !vite !rollup
 lang=TypeScript strict=true target=browser module=ESNext moduleRes=bundler
-tests=∅  CI=typecheck+build (packages job → sandbox job)
+Ledgerline static export → bun run --cwd sandbox/alacrium-host site · smoke → bun run --cwd sandbox/alacrium-host smoke · SDK → bun test sandbox/alacrium-sdk  CI=typecheck+build (packages job → sandbox job)
 
 ## ⟿ MFE specifier convention
 > Note: For the following examples, assume you work for the **Conqueso** company/org.
@@ -66,10 +67,11 @@ export function render(container:HTMLElement,props:Record<string,unknown>):()=>v
 ## CLI (`@fe/cli` · `fe <cmd>` from workspace root)
 ```
 build  <target>|shell  →dist/
-serve  [port=3000]     host-app/dist/ · /uploads/→ROOT/uploads/
+serve  [port=3000] [--preview <id>]  host-app/dist/ · /uploads/→ROOT/uploads/
 dev    <tgt> [port]    sandbox+SSE · watch src/→rebuild→HMR
 link   <consumer> <dep> write devDep file:URI + bun-install
 admin  upload <tgt>    cp dist/→uploads/slug/ver/ · register in platform.json
+inspect [specifier] [--json] → manifest declarations only · !runtime evidence
 check  <target>|shell  typecheck + simulate build (CI use)
 ```
 CLI config is supplied by `ctx.adapters.config` (ConfigProvider adapter).
@@ -138,14 +140,16 @@ are configured on the server. Those plugin versions are authoritative.
 failed local build does not block deployment. Agents: do not treat a local
 build failure as a production incident or a reason to change deployment steps.
 
-## deploy flow (sandbox example)
+## deploy flow · local workspace
 ```
-fe publish <mfe>
-  ↓ uploads raw source · registers /bundle/<slug>/<ver>/index.ts URL in platform.json
-edit sandbox/configs/platform.json "routes"
-  ↓
-fe build shell → fe serve
+fe build shell → fe serve      HTML embeds runtime selection · fe serve refreshes from platform.json
+fe publish <mfe>               immutable local source + registry entry · no route change
+fe preview <path> <spec@ver>   exact snapshot → id · fe serve 3001 --preview <id> for browser check
+fe activate <id>               platform.json routes + release ← reviewed selection · stale id rejected
+fe rollback <path>             restore previous route · preserve other routes · reject conflicts
 ```
+`fe inspect` + `fe serve` ← configured manifest · `/_fe/active.json` reachable graph only · `.fe/deployments/` previews + write lock · static exports + open tabs unchanged.
+
 `fe publish` is the standard path. `fe admin upload <mfe>` is the legacy artifact-based path
 (requires a prior `fe build <mfe>`); still used for devtools (see toolkit/devtools/AGENTS.md).
 
@@ -162,10 +166,11 @@ fe build shell → fe serve
 ## CI · .github/workflows/ci.yml
 trigger: push→main | PR→main
 `packages` job: typecheck @fe/core @fe/specifier @fe/cli @fe/runtime @fe/compiler @fe/jit-plugin-solid
-`sandbox` job (needs: packages): typecheck+build sandbox MFEs + host-app + toolkit/devtools
+`sandbox` job (needs: packages): CLI inspect + Ledgerline SDK tests · Ledgerline typecheck · generated concepts drift check · typecheck+build sandbox MFEs + host-app + toolkit/devtools
 
 ## docs
-documentation lives at https://fe-frustrated.dev
+documentation lives at https://fe.frustrated.dev
+docs/standards/ = proposals · docs/concepts.ts → bun docs/build-concepts.ts → docs/site/concepts/ · verify bun docs/smoke.ts
 `docs/architecture/FUTURE-FEATURES.md` catalogues partially built or planned features
 that are not yet exercised by real use (CLI plugin system, pre-built artifact path,
 per-project config mode, scaffolding, toolkit primitives). Read it before rebuilding
@@ -230,7 +235,7 @@ Exceptions:
 ## ✗ invariants
 - !bundle @scope/fe-* · must stay external · importmap resolves runtime
 - admin-upload writes to packages only, never routes
-- routes updated manually or by CD pipeline
+- platform.json routes authoritative · activate/rollback preserve published packages + unrelated routes
 - !framework-deps in platform core (packages/*) · framework support is opt-in via jit-plugins + framework devDeps (React/Solid example MFEs; devtools bundles Solid.js)
 - MFE devDeps → devDependencies only
 - sandbox/ is !published · packages/* are published

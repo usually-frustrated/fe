@@ -1,0 +1,76 @@
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--bg);font:1rem/1.65 system-ui,sans-serif}
+a {color:var(--accent);text-underline-offset:4px}
+a:hover {text-decoration-thickness:2px}
+header,footer {border-bottom:1px solid var(--rule)}
+header nav,main,footer nav {max-width:1120px;margin:auto;padding:1.25rem 2rem}
+nav {display:flex;align-items:center;gap:1.5rem}
+nav a {font-weight:650;text-decoration:none}
+nav a:first-child {margin-right:auto;color:var(--ink);display:flex;gap:12px;align-items:center}
+nav a:hover {text-decoration:underline}
+main {display:grid;grid-template-columns:245px minmax(0,1fr);gap:5vw;padding-block:3rem}
+article {max-width:66ch;min-width:0;overflow-wrap:anywhere}
+table {border-collapse:collapse;width:100%;font-size:.9rem;table-layout:fixed}
+td,th {border:1px solid var(--rule);text-align:left;vertical-align:top;padding:.45rem}
+aside {border-right:1px solid var(--rule);padding-right:20px}
+aside a {display:flex;align-items:baseline;gap:10px;padding:.58rem 0;font-size:.9rem;color:var(--mid);text-decoration:none}
+aside a:hover,aside a[aria-current] {color:var(--accent);font-weight:700}
+i,.tag {font:700 .75rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+i {color:inherit}
+h1 {font-size:clamp(2rem,4.4vw,3.75rem);line-height:1.03;letter-spacing:-.05em;font-weight:900;margin:.8rem 0 1.4rem}
+h2 {line-height:1.25;font-size:1.15rem;margin-top:1.8rem}
+.lead {font-size:1.22rem;line-height:1.55}
+.today {background:var(--article-bg);border-left:3px solid var(--card-c);padding:1rem 1.25rem;margin:1.8rem 0}
+.today strong {display:block;margin-bottom:.3rem}
+code,pre {font: .88rem/1.55 ui-monospace,monospace;overflow-wrap:anywhere}
+blockquote {margin:1rem 0;padding:1.25rem;background:var(--code-bg);border-left:3px solid var(--accent)}
+pre {white-space:pre-wrap;overflow:auto;padding:1rem;border:1px solid var(--code-rule);background:var(--code-bg)}
+details {border-block:1px solid var(--rule);margin:1.8rem 0}
+summary {padding:1rem 0;cursor:pointer;color:var(--accent);font-weight:700}
+details[open] summary {border-bottom:1px solid var(--rule)}
+details h2 {font-size:1rem}
+details {font-size:.95rem}
+section {padding:2rem 0 1rem;background:radial-gradient(var(--rule) .75px, transparent .85px) 0 0 / 13px 13px;border-bottom:1px solid var(--rule)}
+section div {max-width:1120px;margin:auto;padding:0 2rem}
+section h1 {max-width:19ch}
+section p {max-width:62ch}
+.matrix {grid-template-columns:1fr 1.35fr 1fr 1.25fr;gap:0;align-items:stretch}
+.matrix>div,.depth {display:grid;grid-template-columns:subgrid;grid-column:1/-1;border-bottom:1px solid var(--rule)}
+.matrix :is(a,strong,span),.depth a {padding:1rem;align-content:center;line-height:1.4;font-size:.93rem}
+.matrix :is(a,strong),.depth a {text-decoration:none;color:var(--ink);border-inline-start:1px solid var(--rule)}
+.matrix :is(a,span):last-child,.depth a:last-child {border-inline-end:1px solid var(--rule)}
+.matrix .head,.depth {position:sticky;top:0;background:var(--bg);border-block:1px solid var(--ink);z-index:1;font-weight:750}
+.head span,.depth a {border-top:4px solid var(--card-a)}
+.head span:nth-last-child(3),.depth a:first-child {border-color:var(--card-b);border-left-color:var(--rule)}
+.head span:nth-last-child(2),.depth a:nth-child(2) {border-top-color:var(--card-c)}
+.head span:last-child,.depth a:last-child {border-top-color:var(--card-d)}
+.row:has(a:is(:hover,:focus-visible)) {background:var(--article-bg)}
+.matrix a:is(:hover,:focus-visible),.depth a:hover {color:var(--accent);text-decoration:underline}
+.row i {color:var(--mid);margin-right:.4em}
+.depth {grid-template-columns:repeat(3,1fr);text-align:center}
+.reader article>span {scroll-margin-top:2rem}
+.reader aside>div,.reader :is(.build,.standard,.understand) {display:none}
+.reader:not(:has(:target:is(#build,#standard))) :is(aside>div:first-child,.understand),
+.reader:has(#build:target) :is(aside>div:nth-child(2),.build),
+.reader:has(#standard:target) :is(aside>div:last-child,.standard) {display:block}
+.reader:not(:has(:target:is(#build,#standard))) .depth a:first-child,
+.reader:has(#build:target) .depth a:nth-child(2),
+.reader:has(#standard:target) .depth a:last-child {background:var(--ink);color:var(--bg)}
+.flow {margin-block:1.5rem;padding:1.5rem .5rem;text-align:center;font:650 .98rem/1.6 ui-monospace,monospace;background:radial-gradient(var(--rule) .7px,transparent .8px) center/13px 13px;border:1px solid var(--rule)}
+.related {border-top:1px solid var(--rule);padding-top:1.4rem}
+footer {border-top:1px solid var(--rule);font-size:.92rem}
+@media(max-width:760px){
+  main {grid-template-columns:minmax(0,1fr);padding-block:1.6rem}
+  aside {display:none}
+  .matrix {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .matrix :is(a,strong,span),.depth a {font-size:clamp(.76rem,3.4vw,.9rem);padding:.65rem .38rem;overflow-wrap:anywhere}
+  .matrix strong {grid-column:1/-1;border:0;background:var(--article-bg)}
+  .head span:first-child {display:none}
+  .matrix a {align-content:start}
+  .flow {font-size:.82rem}
+  header nav,main,footer nav,section div {padding-inline:1.2rem}
+  nav {gap:1rem;font-size:.88rem}
+  footer nav {align-items:start;justify-content:space-between}
+  footer a:last-child {text-align:right}
+  .lead {font-size:1.08rem}
+}

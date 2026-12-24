@@ -26,6 +26,8 @@ src/
     link.ts                          `fe link <consumer> <dep>`
     publish.ts                       `fe publish <target>`
     admin.ts                         `fe admin upload <target>` (legacy artifact upload)
+    deployment.ts                    preview/activate/rollback → ../deployment/{store,compose,http}.ts
+    inspect.ts                       `fe inspect [specifier] [--json]` → manifest declarations only · routes + versions + direct deps + reverse consumer ranges · errors stderr + exit 1
     check.ts                         `fe check <target|shell>`
     new.ts                           `fe new <scope/name>` (scaffold new MFE)
 ```
@@ -43,7 +45,7 @@ src/
      jitPlugins               = []
 4. loadExternalPlugins(root, feConfig.plugins)  → external Plugin[]
 5. run setup() for each plugin in order:
-     BUILTIN_PLUGINS (build, serve, dev, link, admin, check) first
+     BUILTIN_PLUGINS (build, serve, dev, link, admin, publish, check, inspect, new, deployment) first
      external plugins after → can swap any ctx.adapters.*
 6. load JIT plugins from feConfig.jitPlugins → push to ctx.jitPlugins
 7. register build:options waterfall hook → applies ctx.jitPlugins transforms before each build
@@ -95,7 +97,11 @@ JIT plugin transforms are applied via the `build:options` waterfall hook before 
 
 ### serve (plugins/serve.ts)
 ```
-fe serve [port=3000]
+fe serve [port=3000] [--preview <id>]
+  platform.json routes + release.dependencies + release.history · local publish/activate/rollback serialized · atomic replacement
+  .fe/deployments/ → previews + temporary write lock only · ignore legacy active.json
+  /_fe/active.json ← current manifest, reachable versions only, no history · /_fe/preview/<id>.json for candidates · no-store
+  pinned server loopback · exact route fallback to shell · inject __platform__ on request
   mounts JIT bundler at /bundle/* (passes ctx.jitPlugins for on-demand compilation)
   serves <shellDir>/dist/  (index.html + app.js)
   /<uploadsDir>/* → <root>/<uploadsDir>/  (artifact passthrough)
@@ -125,11 +131,11 @@ fe link <consumer> <dep>
 ### publish (plugins/publish.ts)
 ```
 fe publish <target>
-  runs pre-flight check (build simulation to /dev/null via index.ts or index.tsx)
+  runs pre-flight check (in-memory build with external MFE dependencies via index.ts or index.tsx)
   reads name + version from target/package.json
   slug = slugFromSpecifier(name)
   sourceStorage.upload(slug, version, tmpDir)  // uploads src/ content + package.json
-  reads MFE devDeps → resolves dep versions from local package.json files
+  MFE devDeps → preserve exact/caret or resolve local link/workspace · local source write once
   url = `/bundle/${slug}/${version}/index.{ts|tsx}`
   manifest.registerPackage(name, version, {url, deps})
 ```

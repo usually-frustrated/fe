@@ -7,126 +7,58 @@
 <fe-compose name="ProductEngPage">
   <h2><span style="color:var(--card-a)">⧉</span> For product engineers</h2>
 
-  <p>
-    <em>For the following examples, assume you work for the **Conqueso** company/org.</em>
-  </p>
+  <p>In Ledgerline, the Invoices team owns the bill list. The host decides when to show it.</p>
+  <h3>Draw the list and clean it up</h3>
+  <p>This example lists customers and removes the list when you leave.</p>
+  <textarea lang="ts">
+import { request } from "@alacrium/fe-sdk"
 
-  <h3>What you own independently</h3>
-  <p>
-    As a product engineer working on a MFE, you own the full lifecycle of your
-    feature from scaffolding through deployment. The platform team operates the
-    infrastructure; you work entirely from the command line without touching shared
-    CI/CD pipelines or coordination tickets.
-  </p>
-  <ul>
-    <li><code>fe new conqueso/my-feature</code> — scaffold a new MFE in one command.</li>
-    <li><code>fe dev my-feature</code> — hot-reload dev server, live in your browser.</li>
-    <li><code>fe check my-feature</code> — typecheck before pushing; same check runs in CI.</li>
-    <li><code>fe publish my-feature</code> — upload source and register the new version.</li>
-    <li><code>fe link my-feature toolkit/store</code> — wire up a local toolkit dependency.</li>
-  </ul>
-
-  <h3>What your platform team provides</h3>
-  <p>
-    You do not need to understand how the platform works to ship features. Your platform
-    team provides:
-  </p>
-  <table>
-    <thead><tr><th>What</th><th>How you use it</th></tr></thead>
-    <tbody>
-      <tr><td>Shell app</td><td>The host HTML page that loads your MFE. You do not build or deploy it.</td></tr>
-      <tr><td>JIT server URL</td><td>The base URL where compiled bundles are served. Embedded in the shell.</td></tr>
-      <tr><td><code>platform.json</code></td><td>Routes and package registry. Your team or CI updates a route entry after publishing.</td></tr>
-      <tr><td>Toolkit packages</td><td><code>@fe/fe-store</code>, <code>@fe/fe-network</code> — resolved at runtime, no install step.</td></tr>
-    </tbody>
-  </table>
-
-  <h3>Day-to-day workflow</h3>
-  <p>
-    A typical feature cycle looks like this:
-  </p>
-  <ol>
-    <li>Scaffold once: <code>fe new conqueso/my-feature</code> creates <code>my-feature/</code> with a <code>render()</code> stub.</li>
-    <li>Develop: <code>fe dev my-feature</code> then open the shell with a sessionStorage override pointing at your dev URL.</li>
-    <li>Type-check in CI: <code>fe check my-feature</code> runs on every push.</li>
-    <li>Publish when ready: <code>fe publish my-feature</code> uploads source and prints the new version.</li>
-    <li>Update the route in <code>platform.json</code> from <code>@conqueso/fe-my-feature@old</code> to <code>@new</code>.</li>
-  </ol>
-  <p>
-    Steps 4 and 5 are independent of every other team. No build pipeline coordination.
-    No monorepo deployment lock. Old versions stay live at their original URLs until
-    the route is changed.
-  </p>
-
-  <h3>Testing against the production shell</h3>
-  <p>
-    The devtools overlay (accessible via the platform team) lets you redirect any
-    <code>@scope/fe-name</code> specifier to a local <code>fe dev</code> URL. Overrides
-    live in <code>sessionStorage</code> and affect only your current tab. No redeployment,
-    no asking anyone for access.
-  </p>
-  <textarea lang="ts" data-linenumbers>
-// manual sessionStorage override (without devtools)
-sessionStorage.setItem(
-  "fe:override:@conqueso/fe-my-feature",
-  "http://localhost:3001/"
-);
-// then reload — the production shell loads your local build
-</textarea>
-  <p>
-    The devtools share button encodes active overrides as URL parameters. Send the link
-    to a colleague and they open the same environment in their browser.
-  </p>
-
-  <h3>What your MFE exports</h3>
-  <p>
-    A MFE is a plain ES module and can export whatever its purpose calls for: functions,
-    a store instance, an API client, a collection of utilities. No particular shape is
-    required by the platform.
-  </p>
-  <p>
-    The exception is when your MFE is listed under <code>routes</code> in
-    <code>platform.json</code>. In that case the runtime calls <code>render()</code>
-    on navigation to mount your UI, so you must export it:
-  </p>
-  <textarea lang="ts" data-linenumbers>
-export function render(
-  container: HTMLElement,
-  props: Record<string, unknown>
-): () => void {
-  // mount your UI into container
-  // return cleanup: remove your DOM, stop timers, unsubscribe listeners
+export function render(container: HTMLElement) {
+  const list = document.createElement("ul")
+  container.append(list)
+  request("/invoices").then(rows => {
+    for (const row of rows) {
+      const item = document.createElement("li")
+      item.textContent = row.customer
+      list.append(item)
+    }
+  }).catch(() => {
+    list.textContent = "Invoices unavailable"
+  })
+  return () => list.remove()
 }
 </textarea>
-  <p>
-    The runtime calls <code>render</code> on mount and the returned function on unmount.
-    Any framework satisfies this contract without adaptation.
-  </p>
-
-  <h3>Using toolkit packages</h3>
-  <p>
-    Toolkit packages are resolved at runtime through import maps. Declare them in
-    <code>devDependencies</code>:
-  </p>
-  <textarea lang="json" data-linenumbers>
-// package.json
+  <p><a href="demo/source/alacrium-invoices/src/index.ts.txt">Read the full screen with search, filters and retry →</a></p>
+  <h3>Declare the shared API client</h3>
+  <p>Invoices declares its API client in <code>package.json</code>.</p>
+  <textarea lang="json">
 {
-  "name": "@conqueso/fe-my-feature",
-  "devDependencies": {
-    "@fe/fe-store": "^1.0.0",
-    "@fe/fe-network": "^1.0.0"
+  "name": "@alacrium/fe-invoices",
+  "devDependencies": { "@alacrium/fe-sdk": "workspace:*" }
+}
+</textarea>
+  <h3>Publish a screen</h3>
+  <p>For a configured <code>invoices</code> target, stop the dev server before checking and publishing.</p>
+  <textarea lang="shell">
+fe dev invoices
+fe check invoices
+fe publish invoices
+</textarea>
+  <p><a href="concepts/source.html#build">See the Invoices publish log →</a></p>
+  <p>In Ledgerline, the module owns its route. The demo build reads the version from the package.</p>
+  <textarea lang="json">
+{
+  "modules": {
+    "@alacrium/fe-invoices": {
+      "routes": {
+        "/invoices": {
+          "title": "Invoices · Ledgerline",
+          "layout": "dashboard"
+        }
+      }
+    }
   }
 }
 </textarea>
-  <textarea lang="ts" data-linenumbers>
-// src/index.ts
-import { createStore } from "@fe/fe-store";
-
-const count = createStore("my-feature:count", 0);
-
-export function render(container, props) {
-  // ...
-  return () => {};
-}
-</textarea>
+  <p><a href="reference.html#nav-platform">Run a host locally →</a></p>
 </fe-compose>

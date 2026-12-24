@@ -59,6 +59,7 @@ Reads `sessionStorage["platform:overrides"]` and replaces resolved URLs before i
 Allows per-tab import map overrides without redeploying.
 
 ## semver.ts
+`@fe/runtime/semver` browser-free subpath consumed by CLI deployment resolution.
 ```ts
 satisfies(version: string, range: string): boolean  // minimal ^X.Y.Z matching
 resolveVersion(versions: string[], range: string): string | null  // highest satisfying

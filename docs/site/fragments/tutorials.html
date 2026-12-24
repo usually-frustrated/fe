@@ -6,146 +6,46 @@
 
 <fe-compose name="TutorialsPage">
   <h2><span style="color:var(--card-d)">✺</span> Tutorials</h2>
-  <p>
-    <em>For the following examples, assume you work for the **Conqueso** company/org.</em>
-  </p>
-  <p>
-    Each tutorial builds on the previous one. Start with hello world to verify
-    your setup, then progress to multi-team composition and toolkit integration.
-  </p>
-
-  <h3>1 · Hello world: one MFE, one shell</h3>
-  <p>
-    The shortest path to a running platform. By the end you will have one MFE
-    mounting in a shell via <code>fe serve</code>.
-  </p>
-  <textarea lang="shell">
-bun add -d @fe/cli @fe/jit-plugin-solid
-
-# scaffold the MFE
-fe new conqueso/hello
-
-# scaffold the shell (or use sandbox/host-app as a template)
-# edit configs/fe.config.json and configs/platform.json
-
-fe publish hello
-# add route "/" : "@conqueso/fe-hello@1.0.0" to platform.json
-fe build shell
-fe serve
-</textarea>
-  <p>
-    Open <code>http://localhost:3000</code>. You should see your <code>render()</code>
-    function mount into the shell container. Source: <code>sandbox/</code>.
-  </p>
-
-  <h3>2 · Two teams, one shell</h3>
-  <p>
-    Add a second MFE that imports a component from the first. This demonstrates
-    cross-team dependency resolution through import maps.
-  </p>
-  <textarea lang="shell">
-fe new conqueso/mfe-a   # React MFE, no deps
-fe new conqueso/mfe-b   # Solid.js MFE, depends on mfe-a
-
-fe link mfe-b mfe-a  # adds mfe-a as devDependency of mfe-b
-
-fe publish mfe-a
-fe publish mfe-b
-</textarea>
-  <p>
-    In <code>mfe-b/src/index.ts</code>, import from <code>@conqueso/fe-mfe-a</code>.
-    The runtime will resolve both specifiers via the injected import map. The JIT
-    server compiles each independently using the appropriate JIT plugin.
-  </p>
-  <p>
-    Source: <code>sandbox/mfe-a</code> and <code>sandbox/mfe-b</code>.
-  </p>
-
-  <h3>3 · Using toolkit/store across MFEs</h3>
-  <p>
-    Share state between two MFEs without prop drilling or a global window variable.
-    <code>@fe/fe-store</code> provides a typed pub/sub store that persists across
-    MFE mounts and unmounts.
-  </p>
+  <p>Try any task in Ledgerline, a sample accounting app.</p>
+  <h3>Find the screen for a URL</h3>
+  <p>Open Reports in <a href="demo/">Ledgerline</a>. Select platform.json in the graph.</p>
   <textarea lang="json">
-// in both mfe-a and mfe-b package.json
-"devDependencies": { "@fe/fe-store": "^1.0.0" }
-</textarea>
-  <textarea lang="ts" data-linenumbers>
-// mfe-a/src/index.ts
-import { createStore } from "@fe/fe-store";
-
-const counter = createStore("app:counter", 0);
-
-export function render(container, props) {
-  const btn = document.createElement("button");
-  btn.textContent = "increment";
-  btn.onclick = () => counter.set(counter.get() + 1);
-  container.appendChild(btn);
-  return () => container.removeChild(btn);
+{
+  "modules": {
+    "@alacrium/fe-reports": {
+      "routes": {
+        "/reports": {
+          "title": "Reports · Ledgerline",
+          "layout": "dashboard"
+        }
+      }
+    }
+  }
 }
 </textarea>
-  <textarea lang="ts" data-linenumbers>
-// mfe-b/src/index.ts
-import { createStore } from "@fe/fe-store";
+  <p>Select Import map to see the module URL.</p>
+  <h3>Share a filter between screens</h3>
+  <p>Choose Paid in <a href="demo/">Invoices</a>. Reports reads the same filter from the shared API client.</p>
+  <textarea lang="ts">
+import { filters, request } from "@alacrium/fe-sdk"
 
-const counter = createStore("app:counter", 0);
-
-export function render(container, props) {
-  const span = document.createElement("span");
-  const unsub = counter.subscribe(v => { span.textContent = String(v); });
-  container.appendChild(span);
-  return () => { unsub(); container.removeChild(span); };
-}
+const rows = await request("/transactions")
+const visible = rows.filter(row =>
+  !filters.status || row.status === filters.status
+)
 </textarea>
-  <p>
-    Both MFEs resolve to the same <code>@fe/fe-store</code> version through the
-    import map. The store instance is shared because the module is loaded once.
-  </p>
-
-  <h3>4 · Adding a JIT plugin for a custom JSX transform</h3>
-  <p>
-    If you need a JSX transform that is not covered by the built-in React and
-    Solid.js plugins, you can write your own:
-  </p>
-  <textarea lang="ts" data-linenumbers>
-// @conqueso/fe-jit-plugin-preact/src/index.ts
-import type { JitPlugin } from "@fe/core";
-
-export default {
-  name: "conqueso-preact",
-  "build:options"(options) {
-    return {
-      ...options,
-      jsx: "automatic",
-      jsxImportSource: "preact",
-    };
-  },
-} satisfies JitPlugin;
+  <p>Clear the filter in Reports. Return to Invoices to see all statuses.</p>
+  <h3>Check a dependency before editing</h3>
+  <p>To find the client’s consumers, run this at the repo root after installing dependencies.</p>
+  <textarea lang="shell">
+cd sandbox/alacrium-host
+bun ../../packages/cli/src/index.ts inspect @alacrium/fe-sdk --json
 </textarea>
+  <p>The <a href="concepts/consumers.json">report</a> lists Invoices and Reports.</p>
+  <h3>Add a JSX transform</h3>
+  <p>For Solid screens, install <code>@fe/jit-plugin-solid</code> on the server and update <code>fe.config.json</code>.</p>
   <textarea lang="json">
-// configs/fe.config.json
-{ "jitPlugins": ["@conqueso/fe-jit-plugin-preact"] }
+{ "jitPlugins": ["@fe/jit-plugin-solid"] }
 </textarea>
-  <p>
-    The <code>build:options</code> hook receives <code>Bun.BuildOptions</code> and
-    returns a modified copy. Plugins run in declaration order; later plugins can
-    override earlier settings. The platform team declares the plugin on the server;
-    MFE teams do not need to configure anything.
-  </p>
-  <h3>5 · Using MFEs from public registries</h3>
-  <p>
-    The platform supports consuming MFEs directly from public registries like JSR or npm,
-    either via the JIT compilation server or through direct ESM CDNs like <code>esm.sh</code>.
-  </p>
-
-  <div class="wip">
-    <h4>Documentation TODOs</h4>
-    <ul>
-      <li>Explain the <code>fe()</code> to <code>@jsr/</code> specifier resolution logic.</li>
-      <li>Document how to use <code>fe link</code> with JSR scopes.</li>
-      <li>Provide examples of lazy-loading MFEs from esm.sh in standard HTML pages.</li>
-      <li>Detail the JSR discovery mechanism (using description tags for visual identity).</li>
-    </ul>
-  </div>
+  <p>Restart the server to use the plugin on the next build.</p>
 </fe-compose>

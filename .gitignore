@@ -47,3 +47,6 @@ uploads/
 .nx/
 # Docs
 # (style.css removed from ignore)
+
+# Local deployment snapshots
+.fe/deployments/

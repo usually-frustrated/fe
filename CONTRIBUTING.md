@@ -1,5 +1,35 @@
 # Contributing
 
+## Ledgerline smoke test
+
+After installing dependencies, use **Ledgerline** to exercise the JIT compiler, runtime, import maps and shared SDK. The browser test starts its own loopback server. Install Chromium for Playwright or set `CHROMIUM_PATH` to an existing Chromium executable.
+
+```bash
+bun test sandbox/alacrium-sdk
+bun run --cwd sandbox/alacrium-host typecheck
+bun run --cwd sandbox/alacrium-host site
+bun run --cwd sandbox/alacrium-host smoke
+```
+
+## Concepts and standards
+
+For compiler or runtime changes, the [adoption pilot](experiments/adoption/README.md) exercises a real consumer release. Keep comparison results separate from automated pass criteria.
+
+Record design changes in `docs/site/concepts/design.html` with a decision, evidence and an open question. Link to the changed section for review.
+
+Check sample CLI output against a real run. The homepage publish excerpt is verified by `bun docs/verify-publish.ts`.
+
+Assume each link is the reader’s first visit. Give each Ledgerline example a local task, the relevant code and an outcome. Keep examples independent. Preview a single change with `bun docs/preview.ts` and refresh the direct page before running the full checks. A preview needs no commit.
+
+Write one user problem per chapter in `docs/concepts.ts`. Add its matching row in `docs/build-concepts.ts` with a demo task, a short diagram and a related link. Pair it with a [draft standard](docs/standards/README.md) and document the behavior a reader can verify today. Regenerate the static pages before committing, including after changes to `inspect.ts`. The concepts build runs the CLI against the demo manifest snapshot. Regenerate Ledgerline first after changing its module declarations or dependencies. Edit `sandbox/alacrium-host/configs/platform.json`, never its generated `runtime.json`. CI checks the resulting concepts pages for drift. Keep long guides in `docs/site/reference.html` and its fragments. The browser check uses the website’s external ES modules and needs network access.
+
+```bash
+bun docs/build-concepts.ts
+bun test packages/cli/tests
+bun docs/smoke.ts
+bun docs/preview.ts
+```
+
 ## Toolchain
 
 **Bun only.** No Node, npm, webpack, Vite, or Rollup. Install [Bun](https://bun.sh) before anything else.
@@ -43,22 +73,23 @@ Edit `src/`: Bun rebuilds, SSE notifies the browser, module swaps in-place. No p
 
 ## Publishing a new MFE version
 
+With the built shell running under `fe serve`, publish a fresh package version. From the same workspace, use the name and version printed by `fe publish`. This example assumes version `1.1.0`.
+
 ```bash
-# 1. Build
-fe build sandbox/mfe-a
-
-# 2. Publish: uploads source for JIT and registers entry in sandbox/configs/platform.json
 fe publish sandbox/mfe-a
-# → Registered @conqueso/fe-mfe-a@1.0.0
-
-# 3. Activate: edit sandbox/configs/platform.json "routes" to point to the new version
-#    "routes": { "/": "@conqueso/fe-mfe-b@1.0.0" }
-
-# 4. Rebuild shell to embed the updated config
-fe build shell && fe serve
+fe preview / @conqueso/fe-mfe-a@1.1.0
+fe serve 3001 --preview <id>
 ```
 
-`admin upload` writes to `packages` only; it never touches `routes`. Artifact publishing and version activation are distinct steps with different access requirements.
+Replace `<id>` with the preview ID. Test the screen and its cleanup on port 3001, then stop the preview server. Activate the same ID and check a fresh tab on the main server.
+
+```bash
+fe activate <id>
+```
+
+For a recovery drill, run `fe rollback /`. Check `platform.json` before and after. The CLI updates `routes` and `release` together and retains the published packages. Only previews and the temporary write lock use `.fe/deployments/`. Recreate and check the preview if another deployment landed first.
+
+Run `bun test packages/cli/tests` for local release checks. The [Dispatch pilot](experiments/adoption/README.md) tests two browser hosts and a deliberately broken release.
 
 ## Linking a new MFE dependency
 

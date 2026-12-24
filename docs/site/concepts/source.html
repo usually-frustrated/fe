@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep the source · fe concepts</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./concepts.css">
+</head>
+<body>
+  <header><nav aria-label="Site">
+    <a href="../"><img src="../logo.svg" width="34" height="34" alt="">fe</a>
+    <a href="./">Concepts</a><a href="../demo/">Ledgerline ↗</a>
+  </nav></header>
+  <main class="reader">
+  <aside aria-label="Topics"><div><a href="./identity.html"><i>01</i>Module names</a><a href="./contracts.html"><i>02</i>Exports</a><a href="./composition.html"><i>03</i>Composition</a><a href="./trust.html"><i>04</i>Trust</a><a href="./dependencies.html"><i>05</i>Dependencies</a><a href="./natives.html"><i>06</i>NATIVES</a><a href="./source.html" aria-current="page"><i>07</i>Source delivery</a><a href="./graph.html"><i>08</i>Module graph</a><a href="./instrumentation.html"><i>09</i>Tracing</a><a href="./agents.html"><i>10</i>Coding agents</a></div><div><a href="./identity.html#build"><i>01</i>Module names</a><a href="./contracts.html#build"><i>02</i>Exports</a><a href="./composition.html#build"><i>03</i>Composition</a><a href="./trust.html#build"><i>04</i>Trust</a><a href="./dependencies.html#build"><i>05</i>Dependencies</a><a href="./natives.html#build"><i>06</i>NATIVES</a><a href="./source.html#build" aria-current="page"><i>07</i>Source delivery</a><a href="./graph.html#build"><i>08</i>Module graph</a><a href="./instrumentation.html#build"><i>09</i>Tracing</a><a href="./agents.html#build"><i>10</i>Coding agents</a></div><div><a href="./identity.html#standard"><i>01</i>Module names</a><a href="./contracts.html#standard"><i>02</i>Exports</a><a href="./composition.html#standard"><i>03</i>Composition</a><a href="./trust.html#standard"><i>04</i>Trust</a><a href="./dependencies.html#standard"><i>05</i>Dependencies</a><a href="./natives.html#standard"><i>06</i>NATIVES</a><a href="./source.html#standard" aria-current="page"><i>07</i>Source delivery</a><a href="./graph.html#standard"><i>08</i>Module graph</a><a href="./instrumentation.html#standard"><i>09</i>Tracing</a><a href="./agents.html#standard"><i>10</i>Coding agents</a></div></aside>
+  <article>
+    <span id="understand"></span><span id="build"></span><span id="standard"></span>
+    <a class="tag" href="./">Concepts</a> / Source delivery
+    <h1>Source delivery</h1>
+    <div class="depth"><a href="#understand">Understand</a><a href="#build">Build</a><a href="#standard">Explore internals</a></div>
+    <div class="flow">Source → Server build → Browser</div>
+    <div class="understand">
+      <h2>What gets published?</h2><p class="lead">Publishing Invoices stores its TypeScript and registers a bundle URL. The active routes stay the same.</p>
+      <p>The first request for that URL starts a server build. The browser receives JavaScript.</p><p>Request the same URL again in the same server process and the compiler can reuse its result.</p>
+      <div class="today"><strong>In fe today</strong>The compiler targets the browser. Selecting specific browser versions is still a proposal.</div>
+    </div>
+    <div class="build">
+      <h2>Run the build check</h2><p>Run this in an installed fe checkout. It publishes the client and Invoices in a temporary workspace, then requests the same bundle twice.</p>
+      <pre><code>bun docs/verify-publish.ts</code></pre>
+      <h3>From the publish log</h3>
+      <pre><code>Published @alacrium/fe-invoices<wbr>@1.0.0
+Source stored at: sources/invoices/1.0.0
+Bundle route:     /bundle/invoices/1.0.0/index.ts
+Deps: @alacrium/fe-sdk</code></pre>
+      <p>The stored TypeScript matches the <a href="../demo/source/alacrium-invoices/src/index.ts.txt">Invoices source</a>. No page route was added.</p>
+      <h3>Two requests to the same compiler</h3>
+      <table><thead><tr><th>Request</th><th>Files read from source storage</th><th>Response</th></tr></thead>
+      <tbody><tr><td>First</td><td>2</td><td>JavaScript</td></tr>
+      <tr><td>Repeat</td><td>0</td><td>Identical JavaScript</td></tr></tbody></table>
+      <p>The second request used the server’s in-memory cache.</p>
+      <a href="../demo/" target="_blank" rel="noopener">Try Ledgerline, an accounting demo ↗</a><p>The interactive demo uses simulated CDN timings. The check above runs the real compiler.</p>
+      
+    </div>
+    <div class="standard"><h3>Draft standard · Source distribution and recompilation</h3><h2>Gap</h2>
+<p>Who can rebuild an old release for new browsers?</p>
+<h2>Proposed contract</h2>
+<p>The new <strong>source release</strong> would identify a module, an immutable source snapshot, an entry point and a dependency selection. A distributor could store the snapshot anywhere a compiler can retrieve and verify it.</p>
+<p>Each new <strong>build</strong> would record the release, compiler, ordered plugins, options and browser target. Any change to those inputs would require a new cache key. A published asset URL must keep returning the same bytes.</p>
+<p>A browser-ready module can participate in composition without supplying source. Recompilation requires source access.</p>
+<h2>Example</h2>
+<p>A new Ledgerline build would target newer browsers using the same Invoices source. The previous build would remain available to open tabs.</p>
+<h2>Conformance checks</h2>
+<ul>
+<li>Change just the browser target. Verify that the build key changes.</li>
+<li>Corrupt a source file. Verify that compilation stops before plugins run.</li>
+<li>Request the previous URL after promotion. Compare the bytes with the original response.</li>
+</ul>
+<h2>In fe today</h2>
+<p><a href="https://github.com/usually-frustrated/fe/blob/main/packages/cli/src/plugins/publish.ts"><code>fe publish</code></a> uploads source and package metadata. The <a href="https://github.com/usually-frustrated/fe/blob/main/packages/compiler/src/index.ts">JIT compiler</a> compiles on request and caches by slug, version and path. Its cache key omits compiler settings.</p>
+<h2>Features</h2>
+<p>The new record would support fleet-wide rebuilds, CDN caching and rollback. <a href="./trust.html#standard">Provenance</a> connects each output to its inputs.</p>
+</div>
+    <p class="related">Related · <a href="./composition.html#build">Composition / Trace an import ↗</a></p>
+  </article>
+</main>
+  <footer><nav aria-label="Reading order"><a href="./natives.html">← Capabilities that meet at runtime</a><a href="./graph.html">Three kinds of evidence →</a></nav></footer>
+</body>
+</html>

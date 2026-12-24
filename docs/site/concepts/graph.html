@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three kinds of evidence · fe concepts</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./concepts.css">
+</head>
+<body>
+  <header><nav aria-label="Site">
+    <a href="../"><img src="../logo.svg" width="34" height="34" alt="">fe</a>
+    <a href="./">Concepts</a><a href="../demo/">Ledgerline ↗</a>
+  </nav></header>
+  <main class="reader">
+  <aside aria-label="Topics"><div><a href="./identity.html"><i>01</i>Module names</a><a href="./contracts.html"><i>02</i>Exports</a><a href="./composition.html"><i>03</i>Composition</a><a href="./trust.html"><i>04</i>Trust</a><a href="./dependencies.html"><i>05</i>Dependencies</a><a href="./natives.html"><i>06</i>NATIVES</a><a href="./source.html"><i>07</i>Source delivery</a><a href="./graph.html" aria-current="page"><i>08</i>Module graph</a><a href="./instrumentation.html"><i>09</i>Tracing</a><a href="./agents.html"><i>10</i>Coding agents</a></div><div><a href="./identity.html#build"><i>01</i>Module names</a><a href="./contracts.html#build"><i>02</i>Exports</a><a href="./composition.html#build"><i>03</i>Composition</a><a href="./trust.html#build"><i>04</i>Trust</a><a href="./dependencies.html#build"><i>05</i>Dependencies</a><a href="./natives.html#build"><i>06</i>NATIVES</a><a href="./source.html#build"><i>07</i>Source delivery</a><a href="./graph.html#build" aria-current="page"><i>08</i>Module graph</a><a href="./instrumentation.html#build"><i>09</i>Tracing</a><a href="./agents.html#build"><i>10</i>Coding agents</a></div><div><a href="./identity.html#standard"><i>01</i>Module names</a><a href="./contracts.html#standard"><i>02</i>Exports</a><a href="./composition.html#standard"><i>03</i>Composition</a><a href="./trust.html#standard"><i>04</i>Trust</a><a href="./dependencies.html#standard"><i>05</i>Dependencies</a><a href="./natives.html#standard"><i>06</i>NATIVES</a><a href="./source.html#standard"><i>07</i>Source delivery</a><a href="./graph.html#standard" aria-current="page"><i>08</i>Module graph</a><a href="./instrumentation.html#standard"><i>09</i>Tracing</a><a href="./agents.html#standard"><i>10</i>Coding agents</a></div></aside>
+  <article>
+    <span id="understand"></span><span id="build"></span><span id="standard"></span>
+    <a class="tag" href="./">Concepts</a> / Module graph
+    <h1>Module graph</h1>
+    <div class="depth"><a href="#understand">Understand</a><a href="#build">Build</a><a href="#standard">Explore internals</a></div>
+    <div class="flow">Declared → Loaded → Rendered</div>
+    <div class="understand">
+      <h2>Which screen actually ran?</h2><p class="lead">Invoices and Reports both import an API client. A visitor may open only Invoices.</p>
+      <p>Source shows intent. The manifest shows a selection. A browser trace shows a visit.</p><p>A new graph would connect these records by release and session.</p>
+      <div class="today"><strong>In fe today</strong>Ledgerline shows live mounts. The CLI reads declarations.</div>
+    </div>
+    <div class="build">
+      <h2>Check a connection</h2><p>Loading Reports and displaying it are separate steps.</p>
+      <pre><code>import { load } from &quot;@fe/runtime&quot;
+const reports = await load(&quot;/reports&quot;)
+const close = reports.render(document.querySelector(&quot;main&quot;)!, {})</code></pre>
+      
+      <a href="../demo/" target="_blank" rel="noopener">Try Ledgerline, an accounting demo ↗</a><p>Open Reports, then return to Invoices. Which screen says Loaded? Which says Rendered?</p>
+      
+    </div>
+    <div class="standard"><h3>Draft standard · The frontend graph</h3><h2>Gap</h2>
+<p>Which declared dependencies did this visitor load?</p>
+<h2>Proposed contract</h2>
+<p>The new <strong>graph</strong> would distinguish three kinds of evidence.</p>
+<table>
+<thead>
+<tr><th>Question</th><th>Evidence</th><th>Scope</th></tr>
+</thead>
+<tbody>
+<tr><td>What was written?</td><td>Import or export declaration</td><td>Source revision</td></tr>
+<tr><td>What was deployed?</td><td>Resolved module and asset</td><td>Release and environment</td></tr>
+<tr><td>What executed?</td><td>Load, mount or call event</td><td>Session and time window</td></tr>
+</tbody>
+</table>
+<p>Each new edge would record its endpoints, relationship, evidence kind, scope and evidence reference. Keep the direction explicit. A consumer imports a provider. A host mounts a screen. A request calls a service.</p>
+<p>Report missing evidence as unknown. Keep simulated activity distinguishable from observed production traffic.</p>
+<h2>Example</h2>
+<p>Invoices and Reports both import the SDK. A new graph query for a session that opened only Invoices would show both declared consumers and one observed screen mount.</p>
+<h2>Conformance checks</h2>
+<ul>
+<li>Resolve a different SDK in staging. Verify that production edges remain unchanged.</li>
+<li>Remove the session events. Verify that the observed mount becomes unknown.</li>
+<li>Follow a consumer edge back to its source revision.</li>
+</ul>
+<h2>In fe today</h2>
+<p><code>fe inspect --json</code> reports manifest declarations. The <a href="https://github.com/usually-frustrated/fe/blob/main/packages/runtime/src/platform.ts">runtime</a> resolves declared dependencies. The <a href="../demo/source/alacrium-host/src/graph.ts.txt">Ledgerline graph</a> draws fixed relationships and updates states during navigation and simulated requests.</p>
+<h2>Features</h2>
+<p>The new graph would support impact analysis, a live visualizer and <a href="./agents.html#standard">agent discovery</a>.</p>
+</div>
+    <p class="related">Related · <a href="./instrumentation.html#build">Tracing / Trace a failure ↗</a></p>
+  </article>
+</main>
+  <footer><nav aria-label="Reading order"><a href="./source.html">← Keep the source</a><a href="./instrumentation.html">Follow one request →</a></nav></footer>
+</body>
+</html>

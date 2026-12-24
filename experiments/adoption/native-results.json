@@ -1,0 +1,175 @@
+{
+  "bun": "1.4.5",
+  "chromium": "160.0.8195.19",
+  "vite": "7.3.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "runs": [
+    {
+      "kind": "html",
+      "split": false,
+      "firstMs": 1.1,
+      "repeatMedianMs": 1,
+      "times": [
+        1.1,
+        1,
+        1,
+        1,
+        0.9,
+        1
+      ],
+      "requests": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "bytes": [
+        273,
+        273,
+        273,
+        273,
+        273,
+        273
+      ],
+      "reads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "html",
+      "split": true,
+      "firstMs": 5,
+      "repeatMedianMs": 2.8,
+      "times": [
+        5,
+        3,
+        2.8,
+        2.7,
+        2.5,
+        2.9
+      ],
+      "requests": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "bytes": [
+        3931,
+        3931,
+        3931,
+        3931,
+        3931,
+        3931
+      ],
+      "reads": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rejected": "@dispatch/fe-summary@1.2.0 does not export render",
+      "publishMs": 77,
+      "recoveryMs": 166.6,
+      "hostUnchanged": true,
+      "oldTab": "Revenue $20.00",
+      "brokenTabAfterRollback": "@dispatch/fe-summary@1.2.0 does not export render",
+      "draftAfterReload": ""
+    },
+    {
+      "kind": "vite",
+      "split": false,
+      "firstMs": 0.9,
+      "repeatMedianMs": 0.9,
+      "times": [
+        0.9,
+        1.2,
+        0.9,
+        0.9,
+        1,
+        0.9
+      ],
+      "requests": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "bytes": [
+        197,
+        197,
+        197,
+        197,
+        197,
+        197
+      ],
+      "reads": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "vite",
+      "split": true,
+      "firstMs": 4.5,
+      "repeatMedianMs": 2.7,
+      "times": [
+        4.5,
+        3.1,
+        2.7,
+        2.6,
+        2.7,
+        2.7
+      ],
+      "requests": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "bytes": [
+        3931,
+        3931,
+        3931,
+        3931,
+        3931,
+        3931
+      ],
+      "reads": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rejected": "@dispatch/fe-summary@1.2.0 does not export render",
+      "publishMs": 73,
+      "recoveryMs": 167,
+      "hostUnchanged": true,
+      "oldTab": "Revenue $20.00",
+      "brokenTabAfterRollback": "@dispatch/fe-summary@1.2.0 does not export render",
+      "draftAfterReload": ""
+    }
+  ]
+}

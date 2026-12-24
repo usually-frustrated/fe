@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One request, two teams · fe concepts</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./concepts.css">
+</head>
+<body>
+  <header><nav aria-label="Site">
+    <a href="../"><img src="../logo.svg" width="34" height="34" alt="">fe</a>
+    <a href="./">Concepts</a><a href="../demo/">Ledgerline ↗</a>
+  </nav></header>
+  <main class="reader">
+  <aside aria-label="Topics"><div><a href="./identity.html" aria-current="page"><i>01</i>Module names</a><a href="./contracts.html"><i>02</i>Exports</a><a href="./composition.html"><i>03</i>Composition</a><a href="./trust.html"><i>04</i>Trust</a><a href="./dependencies.html"><i>05</i>Dependencies</a><a href="./natives.html"><i>06</i>NATIVES</a><a href="./source.html"><i>07</i>Source delivery</a><a href="./graph.html"><i>08</i>Module graph</a><a href="./instrumentation.html"><i>09</i>Tracing</a><a href="./agents.html"><i>10</i>Coding agents</a></div><div><a href="./identity.html#build" aria-current="page"><i>01</i>Module names</a><a href="./contracts.html#build"><i>02</i>Exports</a><a href="./composition.html#build"><i>03</i>Composition</a><a href="./trust.html#build"><i>04</i>Trust</a><a href="./dependencies.html#build"><i>05</i>Dependencies</a><a href="./natives.html#build"><i>06</i>NATIVES</a><a href="./source.html#build"><i>07</i>Source delivery</a><a href="./graph.html#build"><i>08</i>Module graph</a><a href="./instrumentation.html#build"><i>09</i>Tracing</a><a href="./agents.html#build"><i>10</i>Coding agents</a></div><div><a href="./identity.html#standard" aria-current="page"><i>01</i>Module names</a><a href="./contracts.html#standard"><i>02</i>Exports</a><a href="./composition.html#standard"><i>03</i>Composition</a><a href="./trust.html#standard"><i>04</i>Trust</a><a href="./dependencies.html#standard"><i>05</i>Dependencies</a><a href="./natives.html#standard"><i>06</i>NATIVES</a><a href="./source.html#standard"><i>07</i>Source delivery</a><a href="./graph.html#standard"><i>08</i>Module graph</a><a href="./instrumentation.html#standard"><i>09</i>Tracing</a><a href="./agents.html#standard"><i>10</i>Coding agents</a></div></aside>
+  <article>
+    <span id="understand"></span><span id="build"></span><span id="standard"></span>
+    <a class="tag" href="./">Concepts</a> / Module names
+    <h1>Module names</h1>
+    <div class="depth"><a href="#understand">Understand</a><a href="#build">Build</a><a href="#standard">Explore internals</a></div>
+    <div class="flow">Route → Package → Screen</div>
+    <div class="understand">
+      <h2>Can Invoices reuse a CSV exporter?</h2><p class="lead">A customer wants to download invoices. Reports might already have the code.</p>
+      <p>A URL can change when teams move files.</p><p>A stable module name would lead to its owner and public exports.</p>
+      <div class="today"><strong>In fe today</strong>fe resolves package names. The CSV exporter is hypothetical.</div>
+    </div>
+    <div class="build">
+      <h2>Find a screen</h2><p>Ledgerline keeps each route’s title and layout with its module.</p>
+      <pre><code>{
+  &quot;modules&quot;: {
+    &quot;@alacrium/fe-invoices&quot;: {
+      &quot;routes&quot;: {
+        &quot;/invoices&quot;: {
+          &quot;title&quot;: &quot;Invoices · Ledgerline&quot;,
+          &quot;layout&quot;: &quot;dashboard&quot;
+        }
+      }
+    }
+  }
+}</code></pre>
+      
+      <a href="../demo/" target="_blank" rel="noopener">Try Ledgerline, an accounting demo ↗</a><p>Select platform.json in the graph. Find /invoices, then open View source.</p>
+      
+    </div>
+    <div class="standard"><h3>Draft standard · Module identity and discovery</h3><h2>Gap</h2>
+<p>Can a module change hosts without breaking imports?</p>
+<h2>Proposed contract</h2>
+<p>A new <strong>discovery record</strong> would separate the name consumers use from the location a resolver fetches.</p>
+<ul>
+<li>Preserve the full name, including any organization scope.</li>
+<li>Record the origin, resolved revision and browser entry URL when known. Mark unavailable information as unknown.</li>
+<li>Accept any browser-compatible ES module by URL. For source repositories and packages, resolve a browser entry before offering it for import.</li>
+<li>Return metadata without running the module. Report ambiguous names and unresolved entries explicitly.</li>
+</ul>
+<h2>Example</h2>
+<p>A community catalog could list <code>csv-writer</code> at a jsDelivr URL. Alacrium could point the same name at its own copy while retaining the upstream package and revision. A GitHub source URL alone would leave the browser entry unresolved.</p>
+<h2>Conformance checks</h2>
+<ol>
+<li>Register <code>@a/format</code> and <code>@b/format</code>. Look up both and verify distinct results.</li>
+<li>Change a module's delivery URL. Query the original name and verify the origin survives.</li>
+<li>Discover a module with a top-level side effect. Confirm that discovery leaves the side effect untouched.</li>
+</ol>
+<h2>In fe today</h2>
+<p><a href="https://github.com/usually-frustrated/fe/blob/main/packages/runtime/src/platform.ts"><code>resolveDeps</code></a> looks up registered specifiers and versions in the host configuration.</p>
+<h2>Features</h2>
+<p>A new catalog search would let a developer or agent compare community and internal modules before adding another implementation.</p>
+</div>
+    <p class="related">Related · <a href="./contracts.html#build">Exports / Read an interface ↗</a></p>
+  </article>
+</main>
+  <footer><nav aria-label="Reading order"><a href="./">← All concepts</a><a href="./contracts.html">One export at a time →</a></nav></footer>
+</body>
+</html>

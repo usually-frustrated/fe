@@ -63,17 +63,17 @@
 <text x="974" y="359.5" font-size="12" font-weight="400" fill="#1e293b">- Local sources/ today</text>
 <text x="974" y="376" font-size="12" font-weight="400" fill="#1e293b">- Pluggable for GitHub tags / S3 / R2</text>
 <rect x="520" y="585" width="330" height="205" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
-<text x="534" y="609" font-size="13.5" font-weight="700" fill="#14532d">4 Responsibilities (split from</text>
-<text x="534" y="628" font-size="13.5" font-weight="700" fill="#14532d">platform.json)</text>
-<text x="534" y="647" font-size="12" font-weight="400" fill="#1e293b">- Rules (fe.config.json): plugins, profiles,</text>
-<text x="534" y="663.5" font-size="12" font-weight="400" fill="#1e293b">  targets, auth</text>
-<text x="534" y="680" font-size="12" font-weight="400" fill="#1e293b">- Deps (deps.json): strict one-version for</text>
-<text x="534" y="696.5" font-size="12" font-weight="400" fill="#1e293b">  top-level + peers (no escape hatch, incl.</text>
-<text x="534" y="713" font-size="12" font-weight="400" fill="#1e293b">  incubation)</text>
-<text x="534" y="729.5" font-size="12" font-weight="400" fill="#1e293b">- Catalog (catalog.json): immutable BOM</text>
-<text x="534" y="746" font-size="12" font-weight="400" fill="#1e293b">  (pending -&gt; files -&gt; complete)</text>
-<text x="534" y="762.5" font-size="12" font-weight="400" fill="#1e293b">- Routes (routes.json): what is live</text>
-<text x="534" y="779" font-size="12" font-weight="400" fill="#1e293b">  (swappable for GrowthBook / LaunchDarkly)</text>
+<text x="534" y="609" font-size="13.5" font-weight="700" fill="#14532d">Responsibilities (split by authority)</text>
+<text x="534" y="628" font-size="12" font-weight="400" fill="#1e293b">- Rules (platform.json): plugins, profiles,</text>
+<text x="534" y="644.5" font-size="12" font-weight="400" fill="#1e293b">  targets, auth (fe.json per module repo)</text>
+<text x="534" y="661" font-size="12" font-weight="400" fill="#1e293b">- Deps (deps.json): external 3p npm</text>
+<text x="534" y="677.5" font-size="12" font-weight="400" fill="#1e293b">  one-version (global or</text>
+<text x="534" y="694" font-size="12" font-weight="400" fill="#1e293b">  experimentation-backed)</text>
+<text x="534" y="710.5" font-size="12" font-weight="400" fill="#1e293b">- Live (live.json): per-target live</text>
+<text x="534" y="727" font-size="12" font-weight="400" fill="#1e293b">  @scope/fe-* versions + routes (fe liven /</text>
+<text x="534" y="743.5" font-size="12" font-weight="400" fill="#1e293b">  fe rollback)</text>
+<text x="534" y="760" font-size="12" font-weight="400" fill="#1e293b">- Storage (SourceStorage): immutable versions</text>
+<text x="534" y="776.5" font-size="12" font-weight="400" fill="#1e293b">  + per-version BOM + retention (no</text>
 <rect x="960" y="565" width="340" height="225" rx="10" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
 <text x="974" y="589" font-size="13.5" font-weight="700" fill="#713f12">Build Server (@fe/compiler)</text>
 <text x="974" y="608" font-size="12" font-weight="400" fill="#1e293b">Clean URL:</text>
@@ -109,7 +109,7 @@
 <text x="1434" y="679.5" font-size="12" font-weight="400" fill="#1e293b">- init -&gt; cache platform config</text>
 <text x="1434" y="696" font-size="12" font-weight="400" fill="#1e293b">- dev -&gt; same build server path as prod</text>
 <text x="1434" y="712.5" font-size="12" font-weight="400" fill="#1e293b">- check -&gt; typecheck + contract validator</text>
-<text x="1434" y="729" font-size="12" font-weight="400" fill="#1e293b">- publish, preview, activate, rollback, inspect</text>
+<text x="1434" y="729" font-size="12" font-weight="400" fill="#1e293b">- publish, preview, liven, rollback, inspect</text>
 <text x="1434" y="745.5" font-size="12" font-weight="400" fill="#1e293b">- Cut: fe new, fe link (done) · fe build (after</text>
 <text x="1434" y="762" font-size="12" font-weight="400" fill="#1e293b">  host source-first)</text>
 <rect x="1280" y="910" width="460" height="170" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
@@ -135,8 +135,8 @@
 <text x="924" y="1266" font-size="12" font-weight="400" fill="#1e293b">- #24 Deps &amp; delivery: top-level + peers one-version (incl. incubation),</text>
 <text x="924" y="1282.5" font-size="12" font-weight="400" fill="#1e293b">  explicit subpaths, pluggable per-chunk vendor bundler, 103 + 200</text>
 <text x="924" y="1299" font-size="12" font-weight="400" fill="#1e293b">  modulepreload, legacy target adapter</text>
-<text x="924" y="1315.5" font-size="12" font-weight="400" fill="#1e293b">- Phases: incubation, stable, deprecating, obsolete</text>
-<text x="924" y="1332" font-size="12" font-weight="400" fill="#1e293b">- #6 BOM: pending -&gt; files -&gt; complete (.env skipped)</text>
+<text x="924" y="1315.5" font-size="12" font-weight="400" fill="#1e293b">- #25 Split &amp; naming: platform.json (rules), fe.json (module), deps.json (3p),</text>
+<text x="924" y="1332" font-size="12" font-weight="400" fill="#1e293b">  live.json (fe liven), per-version BOM in SourceStorage (no catalog.json)</text>
 <line x1="185" y1="485" x2="190" y2="580" stroke="#0891b2" stroke-width="1.8" marker-end="url(#arr-5)"/>
 <rect x="153.7" y="522.5" width="67.6" height="18" rx="4" fill="#fcfcf9" stroke="#0891b2" stroke-width="0.8"/>
 <text x="187.5" y="535.5" text-anchor="middle" font-size="10.5" font-weight="600" fill="#164e63">points to</text>
@@ -177,6 +177,6 @@
 <rect x="779.1" y="473.75" width="86.80000000000001" height="18" rx="4" fill="#fcfcf9" stroke="#16a34a" stroke-width="0.8"/>
 <text x="822.5" y="486.75" text-anchor="middle" font-size="10.5" font-weight="600" fill="#14532d">register BOM</text>
 <line x1="1420" y1="722.5" x2="685" y2="790" stroke="#0891b2" stroke-width="1.8" marker-end="url(#arr-5)"/>
-<rect x="993.1" y="746.25" width="118.80000000000001" height="18" rx="4" fill="#fcfcf9" stroke="#0891b2" stroke-width="0.8"/>
-<text x="1052.5" y="759.25" text-anchor="middle" font-size="10.5" font-weight="600" fill="#164e63">activate/rollback</text>
+<rect x="1002.7" y="746.25" width="99.60000000000001" height="18" rx="4" fill="#fcfcf9" stroke="#0891b2" stroke-width="0.8"/>
+<text x="1052.5" y="759.25" text-anchor="middle" font-size="10.5" font-weight="600" fill="#164e63">liven/rollback</text>
 </svg>

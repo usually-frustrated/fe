@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Platform design · fe</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./concepts.css">
+  <style>
+    aside {align-self:start;position:sticky;top:1rem}
+    article {max-width:72ch}
+    article h2 {font-size:1.55rem;letter-spacing:-.035em;border-top:2px solid var(--ink);padding-top:1rem;margin-top:3rem;scroll-margin-top:1rem}
+    article h2:target {border-color:var(--accent)}
+    article h3 {font-size:1.05rem;margin-bottom:0}
+    article h3+p {margin-top:.35rem}
+    .jump {display:none}
+    .steps {display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);padding:0;list-style:none}
+    .steps li {padding:.8rem;background:var(--bg);border-top:3px solid var(--card-a);font-size:.9rem}
+    .steps li:nth-child(2) {border-color:var(--card-b)}
+    .steps li:nth-child(3) {border-color:var(--card-c)}
+    .steps li:nth-child(4) {border-color:var(--card-d)}
+    .steps b {display:block}
+    @media(max-width:760px){.jump {display:block}.jump a {display:block;padding:.4rem} article h2 {font-size:1.3rem}}
+  </style>
+</head>
+<body>
+<header><nav aria-label="Site"><a href="../"><img src="../logo.svg" width="34" height="34" alt="">fe</a><a href="./">Concepts</a><a href="../demo/">Ledgerline ↗</a></nav></header>
+<main>
+  <aside aria-label="Design sections">
+    <a href="#decision"><i>01</i>Decision</a>
+    <a href="#adoption"><i>02</i>Adoption</a>
+    <a href="#parts"><i>03</i>Responsibilities</a>
+    <a href="#route"><i>04</i>One route</a>
+    <a href="#stewardship"><i>05</i>Stewardship</a>
+    <a href="#agents"><i>06</i>Agents</a>
+    <a href="#drill"><i>07</i>Release drill</a>
+    <a href="#retire"><i>08</i>Retirement</a>
+    <a href="#log"><i>09</i>Review log</a>
+  </aside>
+  <article>
+    <span class="tag">Platform design · Draft 02</span>
+    <h1>Can one team ship alone?</h1>
+<p class="lead">Two teams run Invoices and Reports. What would it take for a third team to add Expenses?</p>
+    <div class="today"><strong>Draft 02</strong>What should a team have to write down? <a href="#parts">Review the repository split →</a></div>
+    <details class="jump"><summary>Jump to a section</summary>
+      <a href="#decision">Decision</a>
+      <a href="#adoption">Adoption</a>
+      <a href="#parts">Responsibilities</a>
+      <a href="#route">One route</a>
+      <a href="#stewardship">Stewardship</a>
+      <a href="#agents">Agents</a>
+      <a href="#drill">Release drill</a>
+      <a href="#retire">Retirement</a>
+      <a href="#log">Review log</a>
+    </details>
+
+    <h2 id="decision">What can we prove today?</h2>
+<p>In <a href="../demo/">Ledgerline</a>, choose Paid in Invoices. Open Reports to see the shared filter. Inspect Import map for the module URL. The API and CDN timings are simulated.</p>
+<p><code>fe publish</code> registers source. The shell embeds the manifest. The runtime resolves a path and its dependencies, checks for <code>render</code> and hands the screen to the host.</p>
+<p><strong>The gap.</strong> A shell rebuild can select a newer compatible dependency even when the route stays the same.</p>
+<p>Expenses is hypothetical. The design and tests below are proposals.</p>
+
+    <h2 id="adoption">Where should adoption stop?</h2>
+<p>Compare one release with your current process.</p>
+    <table>
+      <thead><tr><th>Who is trying it?</th><th>What would justify another step?</th></tr></thead>
+      <tbody>
+        <tr><td>Solo developer</td><td>Reuse one screen in a second host. Keep ordinary imports if everything ships together.</td></tr>
+        <tr><td>Small team</td><td>Ship an invoice fix while Reports stays untouched. Stop if someone must manually coordinate every release.</td></tr>
+        <tr><td>Migration lead</td><td>Move one existing route. Preserve login, deep links and Back. Switch back to the previous handler without migrating another route.</td></tr>
+        <tr><td>Many teams</td><td>Two teams release concurrently. A stale proposal must show the changed overlap before it can replace another team’s decision.</td></tr>
+        <tr><td>Regulated or offline operator</td><td>Trace one live response to its approval, source and toolchain. Restart cold with external network access blocked and all required inputs mirrored.</td></tr>
+      </tbody>
+    </table>
+<p>Agree on release time, cold load, recovery and cost limits first. Include compiler capacity and on-call work.</p>
+
+    <h2 id="parts">What belongs in each repo?</h2>
+    <p>Alacrium’s public repos start with READMEs. The <a href="../demo/">running demo</a> still uses the fe sandbox. This is the proposed split.</p>
+    <table>
+      <thead><tr><th>Repository</th><th>What contributors would own</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://github.com/Alacrium-Technologies/alacrium-platform">Platform</a></td><td>Site boundaries, delegated authority and shared dependency choices. Stewards could come from any team.</td></tr>
+        <tr><td><a href="https://github.com/Alacrium-Technologies/alacrium-host">Host</a></td><td>Navigation, page branding, header slot, screen cleanup and recovery.</td></tr>
+        <tr><td><a href="https://github.com/Alacrium-Technologies/alacrium-header">Header</a></td><td>Account controls. The identity service would decide access.</td></tr>
+        <tr><td><a href="https://github.com/Alacrium-Technologies/alacrium-invoices">Invoices</a> · <a href="https://github.com/Alacrium-Technologies/alacrium-reports">Reports</a> · <a href="https://github.com/Alacrium-Technologies/alacrium-payroll">Payroll</a></td><td>Each team’s UI, internal routes, titles, exports and tests.</td></tr>
+        <tr><td><a href="https://github.com/Alacrium-Technologies/alacrium-auth-api">Auth</a> · <a href="https://github.com/Alacrium-Technologies/alacrium-transactions-api">Transactions</a> · <a href="https://github.com/Alacrium-Technologies/alacrium-invoices-api">Invoices API</a></td><td>Each service’s read permissions, mock data, API contract and generated client.</td></tr>
+      </tbody>
+    </table>
+    <h3>One change, three records</h3>
+    <ol class="steps" aria-label="Proposed deployment">
+      <li><b>Declared</b>Reports requests <code>/reports</code>.</li>
+      <li><b>Discovered</b>fe finds the transaction client import.</li>
+      <li><b>Resolved</b>Deployment selects a client revision.</li>
+    </ol>
+    <p><strong>Declared.</strong> A module could request a public path and name its supported exports. The platform would delegate a path boundary once. Routine edits inside it would stay local.</p>
+    <p><strong>Discovered.</strong> The CLI would read package names, repository ownership, imports and exports at a specific revision. Unknown dynamic imports would stay visible. A code owner could suggest a reviewer but could never grant authority by naming themselves.</p>
+    <p><strong>Resolved.</strong> The pipeline would compare the proposal with the active site. It would emit a read-only manifest with exact revisions, routes, build inputs and shared versions. Preview and production could select different snapshots.</p>
+    <p>For example, replacing a chart inside Reports would need only its own checks. Changing the shared transactions client would show Invoices as a consumer. A proposed client release could be tested without changing either live screen.</p>
+    <p>One repo could cover every role. Local tools would work without accounts. Storage, CI and compiler replacements would face the same release and recovery checks.</p>
+
+    <h2 id="route">One new screen, from idea to release</h2>
+    <h3>1. Try it privately</h3>
+<p>Try Expenses with sample data. No production route or approval needed. Untrusted previews would use separate origins and credentials because same-page modules share browser privileges.</p>
+    <h3>2. Ask for a place on the site</h3>
+<p>The proposed Expenses module would request a path and supply its page title. Its package already provides its identity.</p>
+    <pre><code>{
+  "routes": {
+    "/expenses": { "title": "Expenses" }
+  }
+}</code></pre>
+<p>The host would add “· Ledgerline”. Expenses would own its internal layout. The current demo still requires a dashboard layout in its config.</p>
+    <h3>3. Check the change</h3>
+<p>Show the owner, affected routes, changed exports, dependencies and unknowns. A route conflict would block activation while private testing continues.</p>
+    <h3>4. Ship and observe</h3>
+<p>The pipeline would recheck authority and compare against the latest release. Only reviewed changes would go live. Unrelated routes would keep their dependencies.</p>
+
+    <h2 id="stewardship">Who can decide?</h2>
+<p>Stewardship would follow a resource. A Reports engineer could maintain routing while an Invoices engineer maintains the API client.</p>
+<p>One person could own everything or delegate a namespace. A trusted record would establish authority. A module cannot grant itself permission.</p>
+    <table>
+      <thead><tr><th>Change</th><th>Expected decision</th></tr></thead>
+      <tbody>
+        <tr><td>Fix an owned screen</td><td>Run agreed checks automatically. Show a human only the unresolved decisions.</td></tr>
+        <tr><td>Take an existing route</td><td>Ask the current steward to transfer it. Preserve the old assignment until accepted.</td></tr>
+        <tr><td>Add a library</td><td>Reuse the shared choice where possible. A new package could have a team sponsor. A duplicate would need an owner, reason and expiry if the organization allows exceptions.</td></tr>
+        <tr><td>Change a shared export</td><td>List known consumers and test compatibility. A dependency alone would give someone visibility, not an automatic veto.</td></tr>
+        <tr><td>Replace shared authentication</td><td>Show which flows rely on it. Require the authority delegated for that capability and a recovery plan.</td></tr>
+      </tbody>
+    </table>
+<p>Organizations could add deployment policies. Broken references and ambiguous routes would always fail. A fallback steward could reassign ownership without interrupting service.</p>
+
+    <h2 id="agents">What could an agent verify?</h2>
+<p><strong>Task.</strong> Which screens should we test after changing the shared API client?</p>
+<p>Read the <a href="consumers.json">manifest report</a> or run this in an installed checkout.</p>
+    <pre><code>cd sandbox/alacrium-host
+bun ../../packages/cli/src/index.ts inspect @alacrium/fe-sdk --json</code></pre>
+<p>The manifest lists Invoices and Reports. <a href="../demo/source/alacrium-reports/src/index.ts.txt">Source</a> shows imports. A browser trace shows what ran on one visit.</p>
+    <h3>Working task</h3>
+<p>Ask an agent to add a status filter to Expenses. It should find the shared filter, limit edits to Expenses and test both navigation orders against the same revision.</p>
+<p>Withhold browser access and supply a stale report. The agent should flag both gaps and avoid publishing. People and agents would follow the same permission checks.</p>
+
+    <h2 id="drill">Can we recover without losing work?</h2>
+<p>In a disposable environment, keep a draft expense open. In a second browser, trigger a failed first build of Invoices. The demo’s API failure switch tests a different fault.</p>
+    <h3>What each person should observe</h3>
+    <ul>
+      <li><strong>Customer and support.</strong> The expense draft stays intact. Reports still works. Invoices offers a working retry and a support reference without exposing customer data.</li>
+      <li><strong>Design and accessibility.</strong> Test keyboard navigation, visible focus, error announcements, 200% zoom and long translated text. A retry should restore focus once. A screen’s styles should end at its boundary.</li>
+      <li><strong>QA.</strong> Exercise deep links, Back, Forward, slow responses and repeated navigation. A late result must not replace a newer screen. After unmount, listeners and outstanding requests should return to baseline.</li>
+      <li><strong>On call.</strong> Identify the owner and failing input. Concurrent cold requests should share a build for identical inputs. Retries should be bounded. A failed build must never replace the last working result.</li>
+      <li><strong>Release engineering.</strong> Restore the previous selection. Verify a fresh browser and an existing tab separately. An already imported module may require a reload. Preserve the draft before offering it.</li>
+      <li><strong>Security and audit.</strong> Try an unauthorized route claim and an unreviewed compiler change. Record the actor, decision, revision and environment. Verify that the API denies an unauthorized read even if a client bypasses navigation.</li>
+    </ul>
+<p>Save the error, release comparison, timings and browser results together.</p>
+
+    <h2 id="retire">Can a team leave?</h2>
+<p>Before removing Reports, check links, imports, shared exports and older clients. Transfer ownership and test bookmarks. Missing telemetry leaves usage unknown.</p>
+<p>Withdraw the route first. Retain source and build inputs through the recovery window. Test restoration before cleanup. Ordinary ES modules should remain usable outside fe.</p>
+
+    <h2 id="log">What changed in this draft?</h2>
+<p><strong>02 · Ownership.</strong> Keep intent with the author, discover facts from source and generate the deployment. First test the Reports → Transactions change across repos. Can Invoices keep running on the previous selection until activation?</p>
+<p><strong>01 · Release boundary.</strong> Publishing would make source available. Activation would select what runs. Each shared resource would have a steward.</p>
+<p><strong>First experiment.</strong> Register a compatible SDK update and compare URLs after rebuilding. Then test whether publishing can leave active URLs unchanged. Activate the update and roll it back.</p>
+<p><strong>Open questions.</strong> Who delegates the first namespace? How long should recovery remain possible? Which changes need a cold build before activation?</p>
+
+  </article>
+</main>
+<footer><nav aria-label="More"><a href="pilot.html">Plan a pilot →</a><a href="agents.html#build">Inspect consumers →</a></nav></footer>
+</body>
+</html>

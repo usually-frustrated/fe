@@ -1,0 +1,7 @@
+import { select } from "./database";
+
+export function read(tenant: string, id?: string) {
+  const rows = select(tenant, id);
+  if (id && !rows.length) throw new Error("404 Invoice not found");
+  return rows;
+}

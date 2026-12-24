@@ -1,8 +1,31 @@
 # fe docs assembly pattern
 
-The docs site uses a small set of custom elements to assemble HTML pages from separate fragment files, scope styles without shadow DOM, and compose layouts from named slots. No build step. No framework. The browser does the work.
+The [living design](site/concepts/design.html) records tradeoffs, audience journeys and release drills. Edit it directly and share the affected section for review.
 
-This pattern is self-contained: copy the custom element definitions from `site/index.html` into any HTML page and it works. What follows is an explanation of each piece and how they fit together.
+The docs site uses a small set of custom elements to assemble HTML pages from separate fragment files, scope styles without shadow DOM, and compose layouts from named slots. The shell assembles these fragments directly in the browser. The concepts pages and demo are generated separately.
+
+Ledgerline declares each module’s routes, titles and layout in `sandbox/alacrium-host/configs/platform.json`. The demo build generates `configs/runtime.json` for the CLI and embeds the derived runtime lookup in the shell. Edit only the module declarations. The homepage uses `home.css` for the demo, live route and browser snapshots and topic links. [Reference](site/reference.html) loads the longer guides using the same web components. What follows is an explanation of each piece and how they fit together.
+
+## Reading paths
+
+Start with the [concepts](site/concepts/index.html) to choose a topic and depth or the [standards index](standards/README.md) for implementation contracts. Edit the story in `concepts.ts`, the exercises and related links in `build-concepts.ts`, the draft agreements in `standards/`, and the shared presentation in `site/concepts/concepts.css`. The [pilot guide](site/concepts/pilot.html) is hand-authored. The concepts build queries the Ledgerline manifest through the CLI and records its answer in `consumers.json`. The generated HTML pages include the draft text so a reader can inspect a proposal without leaving the story.
+
+For a quick review, start `bun docs/preview.ts` once. Edit a page and refresh its URL. Concept pages regenerate on request when their source changes. Use a verified tunnel when sharing a preview. Rebuild the demo separately after sandbox edits. No commit is needed.
+
+Run `bun docs/verify-publish.ts` to reproduce the homepage example in a temporary workspace. The docs smoke check includes this publish and cache check.
+
+```bash
+bun docs/build-concepts.ts
+bun docs/smoke.ts
+```
+
+## Ledgerline
+
+The [demo](site/demo/) is a static export of the Alacrium sandbox. Its live graph follows browser module loads and mounts. The CDN timings and API requests are simulated. Regenerate the page from the repository root after changing the sandbox.
+
+```bash
+bun run --cwd sandbox/alacrium-host site
+```
 
 ## the four elements
 

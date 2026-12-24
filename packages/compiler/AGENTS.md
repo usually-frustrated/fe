@@ -2,6 +2,8 @@
 ↑ /AGENTS.md for repo-wide context
 ↑ packages/core/AGENTS.md for all types/interfaces
 
+When changing external matching: Bun accepts one wildcard. `compileMfe` handles `@*/fe-*` via `onResolve`. Verify `bun test packages/compiler/src/external.test.ts`.
+
 ## purpose
 `@fe/compiler` v1.0.0: framework-aware MFE bundler and server-side JIT bundler.
 Published. Used by `@fe/cli` (via `createBunBuilder`) and `fe serve` (via `createJITBundler`).

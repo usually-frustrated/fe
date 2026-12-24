@@ -1,0 +1,54 @@
+import { route } from "./gateway";
+import { authorize } from "./auth";
+import { read } from "./service";
+import type { Row } from "./database";
+
+export type { Row };
+
+type Stage = "sdk" | "gateway" | "auth" | "service" | "database" | "done";
+export const filters = { status: "" };
+
+let fail = false;
+let sequence = 0;
+
+export function setFailure(value: boolean) {
+  fail = value;
+}
+
+export async function request(path: string): Promise<Row[]> {
+  const id = "req-" + ++sequence;
+  const start = performance.now();
+  const unavailable = fail;
+  function trace(stage: Stage, message: string, error = false) {
+    const detail = { id, stage, message, ms: Math.round(performance.now() - start), error };
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("alacrium:trace", { detail }));
+    }
+  }
+
+  try {
+    trace("sdk", "GET " + path);
+    await delay();
+    trace("gateway", "Route " + path);
+    const target = route(path);
+    await delay();
+    trace("auth", "Check " + target.domain + ".read");
+    const tenant = authorize(target.domain);
+    await delay();
+    trace("service", "Read " + target.domain);
+    await delay();
+    if (unavailable) throw new Error("503 Service unavailable");
+    trace("database", "Select " + (target.id ?? "rows") + " for " + tenant);
+    const rows = read(tenant, target.id);
+    await delay();
+    trace("done", "200 OK · " + rows.length + (rows.length === 1 ? " row" : " rows"));
+    return rows;
+  } catch (error) {
+    trace("done", error instanceof Error ? error.message : "Request failed", true);
+    throw error;
+  }
+}
+
+function delay() {
+  return new Promise<void>(resolve => setTimeout(resolve, 85));
+}

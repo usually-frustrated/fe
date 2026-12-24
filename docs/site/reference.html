@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>fe · Reference</title>
+        <link rel="icon" type="image/svg+xml" href="logo.png" />
+        <link rel="icon" type="image/png" href="favicon.png" />
+        <link rel="preconnect" href="https://esm.sh" crossorigin />
+        <link rel="preload" href="fragments/header" as="fetch" crossorigin="anonymous" />
+        <script type="importmap">
+            {
+                "imports": {
+                    "@feo/fe-syntax-highlighter": "https://esm.sh/jsr/@feo/fe-syntax-highlighter@latest?bundle=true&standalone",
+                    "@feo/fe-web-components": "https://esm.sh/jsr/@feo/fe-web-components@latest?bundle=true&standalone"
+                }
+            }
+        </script>
+        <meta name="description" content="Publish TypeScript source, compose micro-frontends with browser import maps and inspect declared dependencies from the CLI." />
+        <link rel="stylesheet" href="style.css" />
+        <script type="module">
+            import "@feo/fe-web-components";
+            import "@feo/fe-syntax-highlighter";
+
+
+            function getTarget(root, id) {
+                const el = root.querySelector?.('[id="' + id + '"]');
+                if (el) return el;
+                for (const inc of root.querySelectorAll?.("html-include") || []) {
+                    const found = getTarget(inc, id);
+                    if (found) return found;
+                }
+                return null;
+            }
+
+            function sync() {
+                const id = window.location.hash.slice(1);
+                const target = getTarget(document, id);
+                if (target && target.tagName === "DETAILS") {
+                    let current = target;
+                    while (current) { if (current.tagName === "DETAILS") current.open = true; current = current.parentElement; }
+                    document.getElementById("main-content")?.scrollIntoView();
+                }
+            }
+            window.addEventListener("hashchange", sync);
+
+            // Trigger sync when fragments are loaded
+            document.body.addEventListener("fragments-ready", sync);
+            // Also handle individual fragment loads for non-eager ones
+            document.body.addEventListener("load", (e) => {
+                if (e.target.tagName === "HTML-INCLUDE" && window.location.hash) {
+                    setTimeout(sync, 10);
+                }
+            });
+        </script>
+    </head>
+    <body id="top">
+        <div id="loader">
+            <img src="logo.png" alt="Loading..." />
+        </div>
+        <fe-component name="ShellLayout">
+            <link rel="stylesheet" href="shell-layout.css" />
+            <slot name="header"></slot>
+            <p style="max-width:1200px;margin:1rem auto;padding-inline:1rem"><a style="color:var(--accent)" href="./">← fe home</a> / Reference</p>
+            <div id="main-content" class="layout">
+                <details id="mobile-nav" open>
+                    <summary>▸ menu</summary>
+                    <aside>
+                        <details name="page" id="nav-arch" open>
+                            <summary><a href="#nav-arch"><span class="label"><span class="icon">⎔</span> Architecture</span><span class="arr"></span></a></summary>
+                        </details>
+                        <details name="page" id="nav-product">
+                            <summary><a href="#nav-product"><span class="label"><span class="icon">⧉</span> Product</span><span class="arr"></span></a></summary>
+                        </details>
+                        <details name="page" id="nav-platform">
+                            <summary><a href="#nav-platform"><span class="label"><span class="icon">۞</span> Platform</span><span class="arr"></span></a></summary>
+                        </details>
+                        <details name="page" id="nav-tutorials">
+                            <summary><a href="#nav-tutorials"><span class="label"><span class="icon">✺</span> Tutorials</span><span class="arr"></span></a></summary>
+                        </details>
+                    </aside>
+                </details>
+                <main>
+                    <slot name="architecture"></slot>
+                    <slot name="product-eng"></slot>
+                    <slot name="platform-eng"></slot>
+                    <slot name="tutorials"></slot>
+                </main>
+            </div>
+        </fe-component>
+
+        <fe-compose name="ShellLayout">
+            <html-include loading="eager" href="fragments/header" slot="header"></html-include>
+            <html-include loading="eager" href="fragments/architecture" slot="architecture"></html-include>
+            <html-include href="fragments/product-eng" slot="product-eng"></html-include>
+            <html-include href="fragments/platform-eng" slot="platform-eng"></html-include>
+            <html-include href="fragments/tutorials" slot="tutorials"></html-include>
+        </fe-compose>
+    </body>
+</html>

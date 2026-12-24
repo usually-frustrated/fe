@@ -1,0 +1,6 @@
+const session = { tenant: "acme", scopes: ["invoices.read", "transactions.read"] };
+
+export function authorize(domain: string) {
+  if (!session.scopes.includes(domain + ".read")) throw new Error("403 Missing read access");
+  return session.tenant;
+}

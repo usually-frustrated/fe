@@ -1,0 +1,5 @@
+export function route(path: string) {
+  const match = /^\/(invoices|transactions)(?:\/(INV-\d+))?$/.exec(path);
+  if (!match || (match[1] === "transactions" && match[2])) throw new Error("404 Unknown route");
+  return { domain: match[1]!, id: match[2] };
+}

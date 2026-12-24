@@ -1,0 +1,27 @@
+{
+  "evidence": "manifest",
+  "routes": {},
+  "packages": [
+    {
+      "specifier": "@alacrium/fe-sdk",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "dependencies": {}
+        }
+      ],
+      "consumers": [
+        {
+          "specifier": "@alacrium/fe-invoices",
+          "version": "1.0.0",
+          "range": "^1.0.0"
+        },
+        {
+          "specifier": "@alacrium/fe-reports",
+          "version": "1.0.0",
+          "range": "^1.0.0"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow one request · fe concepts</title>
+  <link rel="icon" href="../logo.svg">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./concepts.css">
+</head>
+<body>
+  <header><nav aria-label="Site">
+    <a href="../"><img src="../logo.svg" width="34" height="34" alt="">fe</a>
+    <a href="./">Concepts</a><a href="../demo/">Ledgerline ↗</a>
+  </nav></header>
+  <main class="reader">
+  <aside aria-label="Topics"><div><a href="./identity.html"><i>01</i>Module names</a><a href="./contracts.html"><i>02</i>Exports</a><a href="./composition.html"><i>03</i>Composition</a><a href="./trust.html"><i>04</i>Trust</a><a href="./dependencies.html"><i>05</i>Dependencies</a><a href="./natives.html"><i>06</i>NATIVES</a><a href="./source.html"><i>07</i>Source delivery</a><a href="./graph.html"><i>08</i>Module graph</a><a href="./instrumentation.html" aria-current="page"><i>09</i>Tracing</a><a href="./agents.html"><i>10</i>Coding agents</a></div><div><a href="./identity.html#build"><i>01</i>Module names</a><a href="./contracts.html#build"><i>02</i>Exports</a><a href="./composition.html#build"><i>03</i>Composition</a><a href="./trust.html#build"><i>04</i>Trust</a><a href="./dependencies.html#build"><i>05</i>Dependencies</a><a href="./natives.html#build"><i>06</i>NATIVES</a><a href="./source.html#build"><i>07</i>Source delivery</a><a href="./graph.html#build"><i>08</i>Module graph</a><a href="./instrumentation.html#build" aria-current="page"><i>09</i>Tracing</a><a href="./agents.html#build"><i>10</i>Coding agents</a></div><div><a href="./identity.html#standard"><i>01</i>Module names</a><a href="./contracts.html#standard"><i>02</i>Exports</a><a href="./composition.html#standard"><i>03</i>Composition</a><a href="./trust.html#standard"><i>04</i>Trust</a><a href="./dependencies.html#standard"><i>05</i>Dependencies</a><a href="./natives.html#standard"><i>06</i>NATIVES</a><a href="./source.html#standard"><i>07</i>Source delivery</a><a href="./graph.html#standard"><i>08</i>Module graph</a><a href="./instrumentation.html#standard" aria-current="page"><i>09</i>Tracing</a><a href="./agents.html#standard"><i>10</i>Coding agents</a></div></aside>
+  <article>
+    <span id="understand"></span><span id="build"></span><span id="standard"></span>
+    <a class="tag" href="./">Concepts</a> / Tracing
+    <h1>Tracing</h1>
+    <div class="depth"><a href="#understand">Understand</a><a href="#build">Build</a><a href="#standard">Explore internals</a></div>
+    <div class="flow">SDK → Gateway → Service</div>
+    <div class="understand">
+      <h2>Why did a request fail?</h2><p class="lead">Invoices can open even if the request for customer bills fails.</p>
+      <p>A trace links the steps in one request.</p><p>A shared event format would show which step failed and which release ran.</p>
+      <div class="today"><strong>In fe today</strong>Ledgerline simulates API failures and CDN timings separately.</div>
+    </div>
+    <div class="build">
+      <h2>Trace a failure</h2><p>Listen for API events in the demo window.</p>
+      <pre><code>window.addEventListener(&quot;alacrium:trace&quot;, event =&gt; {
+  console.log((event as CustomEvent).detail)
+})</code></pre>
+      
+      <a href="../demo/" target="_blank" rel="noopener">Try Ledgerline, an accounting demo ↗</a><p>Simulate a failure in the API log. Find the failed step, then turn the failure off.</p>
+      
+    </div>
+    <div class="standard"><h3>Draft standard · Runtime instrumentation</h3><h2>Gap</h2>
+<p>The screen opened. Did its data arrive?</p>
+<h2>Proposed contract</h2>
+<p>A new <strong>runtime event</strong> would identify its producer, module release, environment, operation, phase, timestamp and trace ID. A span ID pairs start and finish events. A parent span ID connects nested work.</p>
+<p>Record success, failure or cancellation at completion. Measure elapsed time with a local monotonic clock. Mark simulated operations explicitly. Omit credentials, request bodies and personal records.</p>
+<p>Emitters must tolerate an absent or failing collector. Missing completion events leave the outcome unknown.</p>
+<h2>Example</h2>
+<p>The new Ledgerline trace would record a successful Invoices mount and a separate failed SDK request. Its simulated CDN timing would stay out of measured network latency.</p>
+<h2>Conformance checks</h2>
+<ul>
+<li>Interleave two requests. Pair their events by trace and span IDs.</li>
+<li>Drop a completion event. Verify that the collector reports an incomplete span.</li>
+<li>Disconnect the collector. Verify that navigation still works.</li>
+<li>Include a token in a request. Verify that exported events omit it.</li>
+</ul>
+<h2>In fe today</h2>
+<p>The <a href="../demo/source/alacrium-sdk/src/index.ts.txt">demo SDK</a> emits <code>alacrium:trace</code> browser events with request IDs, stages and elapsed times. The <a href="../demo/source/alacrium-host/src/trace.ts.txt">trace panel</a> displays those events locally.</p>
+<h2>Features</h2>
+<p>The new events would connect request traces, error attribution and <a href="./graph.html#standard">runtime graph</a> updates.</p>
+</div>
+    <p class="related">Related · <a href="./trust.html#standard">Trust / Explore internals ↗</a></p>
+  </article>
+</main>
+  <footer><nav aria-label="Reading order"><a href="./graph.html">← Three kinds of evidence</a><a href="./agents.html">Give the agent evidence →</a></nav></footer>
+</body>
+</html>
