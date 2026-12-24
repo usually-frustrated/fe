@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fe.frustrated.dev/schemas/v1/platform.schema.json",
+  "title": "FePlatformConfig",
+  "description": "Strict central platform configuration for fe.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "plugins": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "requiredPlugins": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "jitPlugins": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "allowedSources": {
+      "type": "array",
+      "description": "Approved external or internal module sources and the exact fe: specifiers permitted from each.",
+      "items": {
+        "type": "object",
+        "required": ["uri"],
+        "additionalProperties": false,
+        "properties": {
+          "uri": { "type": "string" },
+          "allow": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "dangerouslyAllowAll": { "type": "boolean" }
+        }
+      }
+    },
+    "buildProfiles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "minify": { "type": "boolean" },
+          "sourcemap": { "enum": ["none", "inline", "external", "linked"] },
+          "define": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "compress": { "enum": ["none", "br", "gzip"] }
+        }
+      }
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["registry", "defaultProfile"],
+        "additionalProperties": false,
+        "properties": {
+          "registry": { "type": "string" },
+          "defaultProfile": { "type": "string" },
+          "origin": { "type": "string" },
+          "storage": { "type": "string" },
+          "auth": { "type": "string" },
+          "rollout": { "type": "string" },
+          "telemetry": { "type": "object" },
+          "cdn": { "type": "object" },
+          "jitPlugins": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "overrides": {
+      "type": "object",
+      "additionalProperties": { "type": "object" }
+    }
+  }
+}

@@ -110,144 +110,68 @@ details[name="plat-sub"][open] > summary {
 
   <section id="content-poc">
     <h2><span style="color:var(--card-b)">۞</span> Proof of concept</h2>
-    <p>
-      <em>For the following examples, assume you work for the **Conqueso** company/org.</em>
-    </p>
-    <p>
-      The fastest path to a running platform: two MFEs, one shell, everything local.
-      No CDN, no CI/CD, no cloud setup required. This walkthrough takes you from a
-      fresh workspace to a working browser demo.
-    </p>
-
-    <h3>1 · Install and scaffold</h3>
+    <p>Ledgerline runs two screens and one shared API client.</p>
+    <h3>Run a working host</h3>
+    <p>From the fe repo root, run these commands.</p>
     <textarea lang="shell">
-bun add -d @fe/cli
-fe new conqueso/mfe-a
-fe new conqueso/mfe-b
+bun install
+bun sandbox/alacrium-host/server.ts
 </textarea>
-    <p>
-      Each <code>fe new</code> creates a directory with <code>package.json</code>,
-      <code>tsconfig.json</code>, and a <code>src/index.ts</code> with a
-      <code>render()</code> stub. Give <code>mfe-b</code> a dependency on
-      <code>mfe-a</code>:
-    </p>
-    <textarea lang="shell">
-fe link mfe-b mfe-a
-</textarea>
-
-    <h3>2 · Write a minimal shell</h3>
-    <p>
-      Create <code>host-app/index.html</code> with the platform config embedded and
-      <code>host-app/src/index.ts</code> that loads the runtime:
-    </p>
-    <textarea lang="html">
-<script type="application/json" id="platform-config">
-  { "routes": {}, "packages": {} }
-</script>
-<script type="module" src="./src/index.ts"></script>
-</textarea>
-    <textarea lang="ts" data-linenumbers>
-// host-app/src/index.ts
-import { load, loadDevtools } from "@fe/runtime";
-await loadDevtools();
-await load(location.pathname);
-</textarea>
-
-    <h3>3 · Configure</h3>
-    <p>
-      Create <code>configs/fe.config.json</code> at the workspace root:
-    </p>
-    <textarea lang="json" data-linenumbers>
-{
-  "shellDir": "host-app",
-  "manifestPath": "configs/platform.json",
-  "jitPlugins": ["@fe/jit-plugin-solid"]
-}
-</textarea>
-    <p>
-      Create <code>configs/platform.json</code> with empty routes and packages:
-    </p>
+    <p>Open the printed address. Select Reports and look for <code>/reports</code>.</p>
+    <h3>Connect a route to a screen</h3>
+    <p>Ledgerline reads each module’s routes from platform.json. The demo build generates the lookup fe uses.</p>
     <textarea lang="json">
 {
-  "routes": {},
-  "packages": {}
+  "modules": {
+    "@alacrium/fe-reports": {
+      "routes": {
+        "/reports": {
+          "title": "Reports · Ledgerline",
+          "layout": "dashboard"
+        }
+      }
+    }
+  }
 }
 </textarea>
+    <p>With the manifest embedded, mount Reports and keep its cleanup function.</p>
+    <textarea lang="ts">
+import { load } from "@fe/runtime"
 
-    <h3>4 · Publish both MFEs</h3>
+const screen = await load("/reports")
+const cleanup = screen.render(document.querySelector("main")!, {})
+</textarea>
+    <p><a href="demo/source/alacrium-host/src/app.ts.txt">See title validation and cleanup in the full host →</a></p>
+    <h3>Publish from a configured workspace</h3>
+    <p>Publish the shared client before Reports.</p>
     <textarea lang="shell">
-fe publish mfe-a
-fe publish mfe-b
+fe publish sdk
+fe publish reports
 </textarea>
-    <p>
-      Each command uploads source to <code>sources/</code> and adds an entry to
-      <code>platform.json</code>. You will see version numbers printed to stdout.
-    </p>
-
-    <h3>5 · Add a route and serve</h3>
-    <p>
-      Edit <code>configs/platform.json</code> to map a route:
-    </p>
-    <textarea lang="json">
-{
-  "routes": { "/": "@conqueso/fe-mfe-b@1.0.0" },
-  "packages": { ... }
-}
-</textarea>
+    <p>Build and serve the shell once. In another terminal, preview the version printed by <code>fe publish reports</code>.</p>
     <textarea lang="shell">
-fe build shell
-fe serve
+fe preview /reports @alacrium/fe-reports@1.0.0
+fe serve 3001 --preview <id>
 </textarea>
-    <p>
-      Open <code>http://localhost:3000</code>. The runtime resolves the route, injects
-      import maps for both <code>mfe-b</code> and its dep <code>mfe-a</code>, and
-      calls <code>render()</code>. The JIT server compiles each MFE on first request
-      and caches the result.
-    </p>
-
-    <h3>What CI/CD automates from here</h3>
-    <p>
-      The manual steps above map directly to CI jobs: run <code>fe check</code> on
-      every push, run <code>fe publish</code> on merge to main, and update the route
-      in <code>platform.json</code> via a CD step. Each team does this independently
-      for their own MFE.
-    </p>
+    <p>Use the returned ID. Open <code>/reports</code> on port 3001 and check the totals. Run <code>fe liven &lt;id&gt;</code> to update <code>/reports</code> in <code>live.json</code>. Check the route with <code>fe inspect</code> and open a fresh tab on the main server.</p>
   </section>
 
   <section id="content-cloud">
     <h2><span style="color:var(--card-b)">۞</span> Cloud deployment</h2>
 
     <h3>CDN and caching</h3>
-    <p>
-      JIT-compiled artifacts are served with <code>Cache-Control: immutable</code>
-      because the URL includes the version. Put a CDN in front of <code>fe serve</code>
-      with the following origin configuration:
-    </p>
+    <p>Place the CDN in front of <code>fe serve</code>.</p>
     <ul>
-      <li>Forward all <code>/bundle/</code> requests to the JIT server origin.</li>
-      <li>Cache responses that include <code>Cache-Control: immutable</code> at the edge.</li>
-      <li>The first request per version compiles; every subsequent request serves the CDN copy.</li>
+      <li>Forward <code>/bundle/</code> requests to the compiler.</li>
+      <li>Cache immutable responses at the edge.</li>
+      <li>Give each build a unique URL when compiler settings change.</li>
     </ul>
 
     <h3>Content Security Policy</h3>
-    <p>
-      The minimum required CSP for a fe-based shell:
-    </p>
-    <textarea lang="shell">
-# Content-Security-Policy:
-  script-src 'self' https://cdn.your-domain.com;
-  script-src-elem 'self' https://cdn.your-domain.com;
-</textarea>
-    <p>
-      Import maps require no special directives beyond <code>script-src</code>. If
-      any MFE uses WebAssembly, add <code>'wasm-unsafe-eval'</code> to
-      <code>script-src</code>.
-    </p>
+    <p>Test the shell’s policy with dynamic import maps, module URLs and any WebAssembly your screens load.</p>
 
     <h3>Config management</h3>
-    <p>
-      Two config files serve different audiences:
-    </p>
+
     <table>
       <thead>
         <tr>
@@ -258,141 +182,66 @@ fe serve
       </thead>
       <tbody>
         <tr>
-          <td><code>fe.config.json</code></td>
+          <td><code>platform.json</code></td>
           <td>Platform team</td>
-          <td>JIT plugins, storage adapters, shell directory</td>
+          <td>Plugins, JIT plugins, build profiles, deploy targets, auth (<code>/schemas/v1/platform.schema.json</code>)</td>
         </tr>
         <tr>
-          <td><code>platform.json</code></td>
-          <td>CD pipeline (or platform team)</td>
-          <td>Routes and package versions</td>
+          <td><code>fe.json</code></td>
+          <td>Module team</td>
+          <td>Per-repo metadata and <code>platform</code> pointer (<code>/schemas/v1/module.schema.json</code>)</td>
+        </tr>
+        <tr>
+          <td><code>deps.json</code></td>
+          <td>Platform team</td>
+          <td>External 3p npm one-version policy, global or experimentation-backed (<code>/schemas/v1/deps.schema.json</code>)</td>
+        </tr>
+        <tr>
+          <td><code>live.json</code></td>
+          <td>Release / rollout owner</td>
+          <td>Per-target live <code>@scope/fe-*</code> versions and routes via <code>fe liven</code> / <code>fe rollback</code> (<code>/schemas/v1/live.schema.json</code>)</td>
         </tr>
       </tbody>
     </table>
-    <p>
-      The platform team controls the JIT server configuration. MFE teams never edit
-      <code>fe.config.json</code>. The CD pipeline updates <code>platform.json</code>
-      when a new version is published.
-    </p>
 
     <h3>Rollback</h3>
-    <p>
-      Because each publish creates a new immutable URL, rollback is a one-line change
-      to <code>platform.json</code>. Old versions remain available forever. There is no
-      "deploy" step that overwrites a previous version.
-    </p>
-    <textarea lang="json">
-// platform.json (before)
-"routes": { "/": "@conqueso/fe-mfe-a@1.2.0" }
-
-// platform.json (after rollback)
-"routes": { "/": "@conqueso/fe-mfe-a@1.1.0" }
-</textarea>
-    <p>
-      The runtime reads the updated manifest on the next page load. No server restart
-      required.
-    </p>
+    <p>Verify the previous release and its dependencies are available.</p>
+    <p>For a local deployment, run <code>fe rollback /reports</code> in the serving workspace. Check a fresh tab. Open tabs keep their earlier selection.</p>
 
     <h3>Monitoring and observability</h3>
-    <p>
-      The JIT server logs each compilation with timing and cache status. Integrate
-      these logs with your observability stack:
-    </p>
-    <ul>
-      <li><strong>Cache hit rate</strong> — should approach 100% after warmup.</li>
-      <li><strong>Compilation time</strong> — typically 50-200ms per MFE.</li>
-      <li><strong>Error rate</strong> — should be near zero; investigate any spike.</li>
-    </ul>
+    <p>Track compiler and CDN hits, delays and failures separately. <a href="demo/">Ledgerline</a> simulates CDN timings.</p>
   </section>
 
   <section id="content-enterprise">
     <h2><span style="color:var(--card-b)">۞</span> Enterprise deployment</h2>
 
-    <h3>Private registry</h3>
-    <p>
-      MFEs can be published to a private registry instead of the local
-      <code>sources/</code> directory. Implement a <code>SourceStorage</code> adapter
-      that reads from your artifact storage:
-    </p>
-    <textarea lang="ts" data-linenumbers>
-// @conqueso/fe-plugin-s3/src/index.ts
-import type { Plugin, CliContext } from "@fe/core";
-import { S3Client } from "@aws-sdk/client-s3";
-
-class S3SourceStorage implements SourceStorage {
-  private client = new S3Client({ region: "us-east-1" });
-
-  async read(slug: string, version: string): Promise<string> {
-    const key = `${slug}/${version}/index.ts`;
-    const resp = await this.client.getObject({ Bucket: "conqueso-mfe-sources", Key: key });
-    return await resp.Body.transformToString();
-  }
-}
-
-export default {
-  name: "conqueso-s3",
-  setup(ctx: CliContext) {
-    ctx.adapters.sourceStorage = new S3SourceStorage();
-  }
-} satisfies Plugin;
-</textarea>
-    <p>
-      Declare the plugin in <code>fe.config.json</code>:
-    </p>
+    <h3>Private source storage</h3>
+    <p>For private storage, install a CLI plugin that sets <code>ctx.adapters.sourceStorage</code>. Publishing and serving must use the same files. Here is a sample plugin name.</p>
     <textarea lang="json">
-{
-  "plugins": ["@conqueso/fe-plugin-s3"]
-}
+{ "plugins": ["@alacrium/fe-plugin-storage"] }
 </textarea>
-
     <h3>Authentication</h3>
-    <p>
-      The platform does not prescribe an auth mechanism. MFEs can implement their own
-      auth flows, or the shell can inject an auth context into each <code>render()</code>
-      call via the <code>props</code> argument.
-    </p>
-    <textarea lang="ts" data-linenumbers>
-// host-app/src/index.ts
-import { load } from "@fe/runtime";
-import { getAuthState } from "./auth";
+    <p>Given a session and a container, pass the user’s name to Invoices. The API still checks each request.</p>
+    <textarea lang="ts">
+import { load } from "@fe/runtime"
 
-await load(location.pathname, {
-  auth: getAuthState()
-});
+const invoices = await load("/invoices")
+const cleanup = invoices.render(container, {
+  displayName: session.displayName
+})
 </textarea>
-    <p>
-      Each MFE receives the auth state in its <code>render()</code> props.
-    </p>
-
     <h3>Multi-tenant hosting</h3>
-    <p>
-      To host multiple tenants on a single platform instance, use route prefixes:
-    </p>
-    <textarea lang="json" data-linenumbers>
-{
-  "routes": {
-    "/tenant-a/": "@conqueso/fe-tenant-a-shell@1.0.0",
-    "/tenant-b/": "@conqueso/fe-tenant-b-shell@1.0.0"
-  }
-}
-</textarea>
-    <p>
-      Each tenant shell can load a completely different set of MFEs. The runtime
-      resolves routes independently for each path prefix.
-    </p>
+    <p>Register an exact path for each tenant.</p>
+    <p>For example, each tenant could own a screen with its own path, title and layout.</p>
+    <p>The API must enforce tenant access separately.</p>
 
     <h3>Plugin development</h3>
-    <p>
-      Plugins can swap any adapter at bootstrap time. Common use cases:
-    </p>
+    <p>CLI plugins can replace built-in adapters or add commands.</p>
     <ul>
       <li><strong>Artifact storage</strong> — replace local <code>uploads/</code> with S3, GCS, or Azure Blob.</li>
-      <li><strong>Config provider</strong> — read <code>fe.config.json</code> from environment variables or a remote API.</li>
+      <li><strong>Config provider</strong> — read <code>platform.json</code> (or custom org config sections) from environment variables or a remote API.</li>
       <li><strong>CLI commands</strong> — add new commands like <code>fe deploy</code> or <code>fe status</code>.</li>
     </ul>
-    <p>
-      Plugins run after built-in adapters are initialized, so they can freely
-      override any adapter.
-    </p>
+
   </section>
 </fe-compose>

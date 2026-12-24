@@ -21,7 +21,8 @@ async function buildProvenance(ctx: CliContext, action: string, value: string, e
 
 const commands = {
   preview: ["preview <path> <specifier@version>", "Prepare a route snapshot without changing live traffic"],
-  activate: ["activate <preview-id>", "Select a reviewed snapshot for new page loads"],
+  liven: ["liven <preview-id>", "Make a reviewed snapshot live for new page loads"],
+  activate: ["activate <preview-id>", "Alias for liven: make a reviewed snapshot live"],
   rollback: ["rollback <path>", "Restore one route's previous selection"],
 } as const;
 
@@ -35,7 +36,8 @@ export const deploymentPlugin: Plugin = {
         async run(args) {
           if (args.length !== (name === "preview" ? 2 : 1)) throw new Error("Usage: fe " + usage);
           const provenance = await buildProvenance(ctx, name, args[0], args[1]);
-          const result = name === "preview" ? await prepare(ctx, args[0], args[1], provenance) : await change(ctx, name, args[0], hooks, provenance);
+          const action = name === "liven" ? "activate" : name;
+          const result = action === "preview" ? await prepare(ctx, args[0], args[1], provenance) : await change(ctx, action, args[0], hooks, provenance);
           console.log(JSON.stringify(result));
         },
       });

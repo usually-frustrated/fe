@@ -14,8 +14,8 @@ If one team ships everything together, recommend a plain app or monorepo (Nx/Tur
 
 - **1 team (3-8 devs):** Skip `fe`.
 - **2-4 teams (10-30 devs):** Start with `@fe/core`, `@fe/runtime`, `@fe/compiler`, `fe serve`, `fe publish`.
-- **5-15 teams (30-100 devs):** Add `fe preview`, `fe activate`, `fe rollback`, and `@fe/fe-devtools`.
-- **15+ teams (100+ devs):** Add org plugins, `requiredPlugins`, gradual-rollout `activate` plugins, approval hooks, and optional shared services (NATIVES).
+- **5-15 teams (30-100 devs):** Add `fe preview`, `fe liven`, `fe rollback`, and `@fe/fe-devtools`.
+- **15+ teams (100+ devs):** Add org plugins, `requiredPlugins`, gradual-rollout `liven` plugins, approval hooks, and optional shared services (NATIVES).
 
 ## Seven parts and three rules
 
@@ -24,11 +24,11 @@ If one team ships everything together, recommend a plain app or monorepo (Nx/Tur
 - **Platform (`platform.json`):** Lists published versions (`url`, `deps`) and which version each route loads.
 - **Source store (`SourceStorage`):** Saves immutable versions (`sources/` today; GitHub tags or S3 as future adapters).
 - **Build server (JIT + CDN):** Compiles TypeScript on first request and caches JavaScript. Supports build profiles (`/bundle/<profile>/<name>/<ver>/<file>`).
-- **CLI (`fe`):** `publish`, `preview`, `activate` (can be replaced by a rollout plugin), `rollback`, `inspect`.
-- **Config and plugins:** `FePlatformConfig` (platform team, central via `--platform` URI: local file, `github:owner/repo`, or `https://...`) and `FeModuleConfig` (app team dev metadata only).
+- **CLI (`fe`):** `publish`, `preview`, `liven` (alias: `activate`; can be replaced by a rollout plugin), `rollback`, `inspect`.
+- **Config and schemas:** Split by authority boundary, each with a JSON Schema at `https://fe.frustrated.dev/schemas/v1/`: `platform.json` (platform rules), `fe.json` (per-module metadata), `deps.json` (external 3p npm one-version policy), `live.json` (per-target live `@scope/fe-*` versions + routes), and `SourceStorage` (immutable source + per-version BOM, no `catalog.json`).
 
 Three basic rules:
-1. Publishing a version does not make it live. Only `activate` changes a route.
+1. Publishing a version does not make it live. Only `liven` changes a route.
 2. Imports resolve through browser import maps.
 3. Published versions do not change. Rolling back points a route at an older version.
 

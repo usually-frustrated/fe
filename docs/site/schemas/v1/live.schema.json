@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fe.frustrated.dev/schemas/v1/live.schema.json",
+  "title": "LiveConfig",
+  "description": "Per-target live internal @scope/fe-* module versions and route mappings, written by fe liven and fe rollback.",
+  "type": "object",
+  "required": ["routes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "target": {
+      "type": "string",
+      "description": "Deploy target name (e.g. staging, prod)."
+    },
+    "routes": {
+      "type": "object",
+      "description": "Map of URL path to live module specifier@version.",
+      "additionalProperties": { "type": "string" }
+    },
+    "modules": {
+      "type": "object",
+      "description": "Map of internal @scope/fe-* module specifier to its single live version.",
+      "additionalProperties": { "type": "string" }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "provenance": { "type": "object" }
+      }
+    }
+  }
+}

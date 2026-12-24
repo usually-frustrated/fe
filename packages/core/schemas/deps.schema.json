@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fe.frustrated.dev/schemas/v1/deps.schema.json",
+  "title": "DepsConfig",
+  "description": "Strict one-version policy for external third-party npm dependencies.",
+  "type": "object",
+  "required": ["deps"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "deps": {
+      "type": "object",
+      "description": "Map of external package name to exact pinned version.",
+      "additionalProperties": { "type": "string" }
+    },
+    "subpaths": {
+      "type": "object",
+      "description": "Explicit subpath entries exposed in the browser import map (no trailing-slash wildcards).",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}

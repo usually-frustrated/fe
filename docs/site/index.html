@@ -148,7 +148,7 @@ export function render(el: HTMLElement) {
                     <div class="flow-strip" role="list" aria-label="Source-first delivery flow">
                         <div role="listitem"><strong>1 · Publish</strong><code>fe publish invoices</code><span>Saves TypeScript source only. Live routes stay the same.</span></div>
                         <div role="listitem"><strong>2 · First request</strong><code>/bundle/invoices/1.0.0/index.ts</code><span>Build server compiles JavaScript once. <strong>In this example: 2 file reads.</strong></span></div>
-                        <div role="listitem"><strong>3 · Activate</strong><code>fe activate &lt;id&gt;</code><span>Cache serves repeat requests (<strong>0 reads</strong>). The route moves only on activate.</span></div>
+                        <div role="listitem"><strong>3 · Liven</strong><code>fe liven &lt;id&gt;</code><span>Cache serves repeat requests (<strong>0 reads</strong>). The route moves only on liven.</span></div>
                     </div>
                     <div class="examples">
                         <figure><figcaption><strong>Output from local check</strong><code>bun docs/verify-publish.ts</code></figcaption>

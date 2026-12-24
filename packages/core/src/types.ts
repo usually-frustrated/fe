@@ -12,6 +12,11 @@ export interface PackageEntry {
 export interface PlatformConfig {
   routes: Record<string, string>;
   packages: Record<string, PackageEntry>;
+  release?: {
+    revision?: string;
+    dependencies: Record<string, string>;
+    history?: Record<string, Array<{ target: string | null; dependencies: Record<string, string> }>>;
+  };
   devtools?: string;
   /**
    * Specifier@version strings to preload on platform initialisation.

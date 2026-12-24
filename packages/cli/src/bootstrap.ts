@@ -16,9 +16,10 @@ import { deploymentPlugin } from "./plugins/deployment";
 import { servePlugin } from "./plugins/serve";
 import { checkPlugin } from "./plugins/check";
 import { inspectPlugin } from "./plugins/inspect";
+import { typesPlugin } from "./plugins/types";
 import { loadPlatformConfig } from "./platform-cache";
 
-const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, adminPlugin, publishPlugin, checkPlugin, inspectPlugin, deploymentPlugin];
+const BUILTIN_PLUGINS: Plugin[] = [buildPlugin, servePlugin, devPlugin, adminPlugin, publishPlugin, checkPlugin, inspectPlugin, deploymentPlugin, typesPlugin];
 
 export interface BootstrapOptions {
   platformUri?: string;

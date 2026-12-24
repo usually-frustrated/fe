@@ -153,6 +153,11 @@ link:before(consumer, dep)        link:after(consumer, depName)
 interface PlatformConfig {
   routes:   Record<string, string>;                      // path → "specifier@version"
   packages: Record<string, { versions: Record<string, PackageVersion> }>;
+  release?: {                                           // CLI metadata · exclude from browser
+    revision?: string;
+    dependencies: Record<string, string>;                 // resolved dependency versions
+    history?: Record<string, Array<{ target: string | null; dependencies: Record<string, string> }>>;
+  };
   devtools?: string;                                     // "specifier@version" | undefined
   preload?: string[];                                    // specifier@version strings to preload on init
 }

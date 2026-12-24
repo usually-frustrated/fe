@@ -2,6 +2,7 @@ import type { CliContext, Hooks, PlatformConfig, Provenance } from "@fe/core";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { compose, dependencies, snapshot } from "./compose";
+import { assertSpecifierAllowed } from "../allowed-sources";
 import { stableStringify } from "../provenance";
 import { withManifestLock } from "./lock";
 
@@ -30,6 +31,14 @@ export function candidate(ctx: CliContext, id: string): Preview {
 
 export async function prepare(ctx: CliContext, route: string, target: string, provenance?: Provenance) {
   if (!/^\/(?!\/)[^?#\s]*$/.test(route) || !target) throw new Error("Expected an exact route and release");
+  if (ctx.platform?.config.allowedSources) {
+    const at = target.lastIndexOf("@");
+    const specifier = at > 0 ? target.slice(0, at) : target;
+    const sourceUri =
+      (ctx.platform.target ? ctx.platform.config.targets?.[ctx.platform.target]?.storage : undefined) ??
+      ctx.platform.uri;
+    assertSpecifierAllowed(specifier, sourceUri, ctx.platform.config.allowedSources);
+  }
   const registry = await ctx.adapters.manifest.read();
   const active = snapshot(registry);
   const config = compose(active, route, target, { ...registry, release: undefined });

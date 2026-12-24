@@ -12,14 +12,14 @@ This file explains what `fe` is, what it does today, and what is planned. Point 
 - **Publishing does not change the live site.** Moving a route to a new version is a separate step.
 - **Teams can extend the CLI and server with plugins.** Storage, build settings, rollout logic, and checks can be replaced through plugins.
 
-## Four clear responsibilities (separate from `platform.json` today)
+## Clear responsibilities (split by authority boundary)
 
-Whether stored as four files or reorganized later, keep these four responsibilities separate so each can be replaced by a plugin on its own:
+Each concern has a different owner, cadence, and blast radius, so each can be replaced by a plugin on its own:
 
-1. **Platform rules** (`fe.config.json`) — plugins, `requiredPlugins`, `jitPlugins`, build profiles, targets, and auth.
-2. **Global dependency policy** (`deps.json`) — strict **one-version policy** for external dependencies across the whole site (no built-in escape hatch; checked in `dev`, CI, `publish`, and `serve`). Rare core-library major upgrades use a deliberate migration plan, not a permanent exception list.
-3. **Catalog + bill of materials** (`catalog.json`) — immutable list of what exists, written by `fe publish`. Upload writes the BOM first (`status: "pending"`), then files, then marks `status: "complete"` so retries work and `fe serve` never compiles partial files.
-4. **Selection / activation** (`selection.json`) — which version is live for a given request or target, written by `fe activate` / `fe rollback`. Cleanly swappable for an experimentation platform (GrowthBook, LaunchDarkly, Statsig).
+1. **Platform rules** (`platform.json`) — central rules owned by the platform team: plugins, `requiredPlugins`, `jitPlugins`, build profiles, targets, and auth. (Each module repo has its own `fe.json` for dev metadata and a pointer to `platform.json`.)
+2. **External dependency policy** (`deps.json`) — strict **one-version policy** for external 3p npm dependencies (one global file across targets by default, or delivered via an experimentation platform / adapter).
+3. **Live internal versions & routes** (`live.json`) — per-target mapping of which `@scope/fe-*` module versions and routes are live, written by `fe liven` / `fe rollback`. Cleanly swappable for an experimentation platform (GrowthBook, LaunchDarkly, Statsig).
+4. **Published source & BOM** (`SourceStorage`) — immutable published versions with per-version BOMs (`status: "pending"` → files → `status: "complete"`) stored alongside the source. Storage owns inventory and retention/pruning (no separate `catalog.json`).
 
 ## Parts of `fe`
 
@@ -135,6 +135,7 @@ Keep pages easy to read without making readers follow a long sequence from start
 - `platform.json` routes decide what is live; `fe publish` never moves a route.
 - Required org plugins and checks must not be skippable.
 - Prefer deleting complexity over adding a second place to keep the same state.
+- Evolve shared modules backwards-compatibly (expand-and-contract); never break a live contract to wash your hands of old consumers — if a true rewrite is needed, publish a new module name and retire the old one through module phases.
 
 ## Decision log
 
@@ -155,3 +156,6 @@ Keep pages easy to read without making readers follow a long sequence from start
 - #22: Single evaluated instance (benefit of one-version + canonical URLs): native ES modules evaluate once per exact URL. Because `fe` enforces one version per dependency and emits canonical URLs (same profile, no query-string drift) in the import map, every shared dep evaluates once with no custom module loader.
 - #23: Reporting (open dimension, not fleshed out yet): surface non-blocking visibility across the platform, such as duplicate transitive dependency versions (which top-level packages pull each version and estimated extra bytes).
 - #24: Dependency & delivery lock-in: strict one-version policy on top-level deps and matching `peerDependencies` (conflicting peers fail loudly, including during `incubation` — no deferring until graduation). Internal transitive helpers stay inside each top-level library's ESM bundle. Import maps use explicit subpath entries (no trailing-slash wildcards, avoiding deep imports). Vendor bundling is pluggable and per-chunk/boundary (avoiding a giant shared bundle), paired with `103 Early Hints` + matching `200 OK` `Link: rel=modulepreload` headers, plus an opt-in deploy-target adapter (`es-module-shims` or classic fallback) for locked-down environments lacking native import maps. Module phases (`incubation`, `stable`, `deprecating`, `obsolete`) change real platform behavior (separate vendor bundle for new experimental deps, consumer blocks, activation blocks).
+- #25: Responsibility & naming simplification: drop `catalog.json` (each published version keeps its own `pending` → `complete` BOM inside `SourceStorage`, which owns inventory and retention); rename central platform config from `fe.config.json` to `platform.json` (keeping `fe.json` for per-module repo metadata); scope `deps.json` strictly to external 3p npm packages (global by default, swappable via experimentation/adapter); rename `selection.json` to per-target `live.json` (live internal `@scope/fe-*` versions + routes) and rename `fe activate` to `fe liven`.
+- #26: Backwards-compatible evolution by ergonomics: strict one-version means shared `@scope/fe-*` modules evolve in place (expand-and-contract) rather than publishing breaking versions and abandoning old consumers. True rewrites use a new module name and retire the old one via `deprecating` → `obsolete`.
+- #27: Bring back opaque `fe:<id>` specifiers (not coupled to GitHub `org/repo`) and drop npm as a module storage backend in favor of `SourceStorage` (GitHub repos/releases, S3/R2, local). `platform.json` controls resolution and security via `allowedSources` (each source lists the exact `allow`ed `fe:` specifiers, with an explicit `dangerouslyAllowAll: true` opt-in). Ship a universal `declare module "fe:*"` fallback stub in `@fe/core` that directs devs to run `fe dev` / `fe types` to fetch `contract.d.ts` into `.fe/types/`.

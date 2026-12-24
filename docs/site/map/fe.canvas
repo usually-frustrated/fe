@@ -90,7 +90,7 @@
       "width": 330,
       "height": 205,
       "color": "4",
-      "text": "**4 Responsibilities (split from `platform.json`)**\n- **Rules** (`fe.config.json`): plugins, profiles, targets, auth\n- **Deps** (`deps.json`): strict one-version for top-level + peers (no escape hatch, incl. `incubation`)\n- **Catalog** (`catalog.json`): immutable BOM (`pending` -> files -> `complete`)\n- **Routes** (`routes.json`): what is live (swappable for GrowthBook / LaunchDarkly)"
+      "text": "**Responsibilities (split by authority)**\n- **Rules** (`platform.json`): plugins, profiles, targets, auth (`fe.json` per module repo)\n- **Deps** (`deps.json`): external 3p npm one-version (global or experimentation-backed)\n- **Live** (`live.json`): per-target live `@scope/fe-*` versions + routes (`fe liven` / `fe rollback`)\n- **Storage** (`SourceStorage`): immutable versions + per-version BOM + retention (no `catalog.json`)"
     },
     {
       "id": "build-server",
@@ -131,7 +131,7 @@
       "width": 370,
       "height": 205,
       "color": "3",
-      "text": "**CLI (`@fe/cli`) Lifecycle**\nFlags: `--platform`, `--config`, `--target`, `--profile`\n- `init` -> cache platform config\n- `dev` -> same build server path as prod\n- `check` -> typecheck + contract validator\n- `publish`, `preview`, `activate`, `rollback`, `inspect`\n- Cut: `fe new`, `fe link` (done) · `fe build` (after host source-first)"
+      "text": "**CLI (`@fe/cli`) Lifecycle**\nFlags: `--platform`, `--config`, `--target`, `--profile`\n- `init` -> cache platform config\n- `dev` -> same build server path as prod\n- `check` -> typecheck + contract validator\n- `publish`, `preview`, `liven`, `rollback`, `inspect`\n- Cut: `fe new`, `fe link` (done) · `fe build` (after host source-first)"
     },
     {
       "id": "demo-alacrium",
@@ -162,7 +162,7 @@
       "width": 560,
       "height": 225,
       "color": "2",
-      "text": "**Locked Decisions & Open Verdicts**\n- **#22 Single instance:** free from canonical URLs + one-version\n- **#23 Reporting (open):** non-blocking dup transitive dep analysis\n- **#24 Deps & delivery:** top-level + peers one-version (incl. `incubation`), explicit subpaths, pluggable per-chunk vendor bundler, `103` + `200` `modulepreload`, legacy target adapter\n- **Phases:** `incubation`, `stable`, `deprecating`, `obsolete`\n- **#6 BOM:** `pending` -> files -> `complete` (`.env` skipped)"
+      "text": "**Locked Decisions & Open Verdicts**\n- **#22 Single instance:** free from canonical URLs + one-version\n- **#23 Reporting (open):** non-blocking dup transitive dep analysis\n- **#24 Deps & delivery:** top-level + peers one-version (incl. `incubation`), explicit subpaths, pluggable per-chunk vendor bundler, `103` + `200` `modulepreload`, legacy target adapter\n- **#25 Split & naming:** `platform.json` (rules), `fe.json` (module), `deps.json` (3p), `live.json` (`fe liven`), per-version BOM in `SourceStorage` (no `catalog.json`)"
     }
   ],
   "edges": [
@@ -179,6 +179,6 @@
     { "id": "e11", "fromNode": "cli-lifecycle", "fromSide": "left", "toNode": "build-server", "toSide": "right", "color": "3", "label": "serve / dev" },
     { "id": "e12", "fromNode": "demo-alacrium", "fromSide": "left", "toNode": "host-app", "toSide": "right", "color": "4", "label": "live proof" },
     { "id": "e13", "fromNode": "source-store", "fromSide": "left", "toNode": "platform-manifest", "toSide": "top", "color": "4", "label": "register BOM" },
-    { "id": "e14", "fromNode": "cli-lifecycle", "fromSide": "left", "toNode": "platform-manifest", "toSide": "bottom", "color": "5", "label": "activate/rollback" }
+    { "id": "e14", "fromNode": "cli-lifecycle", "fromSide": "left", "toNode": "platform-manifest", "toSide": "bottom", "color": "5", "label": "liven/rollback" }
   ]
 }

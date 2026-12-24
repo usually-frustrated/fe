@@ -9,8 +9,11 @@ export type { FeConfig } from "./fe-config";
 export type {
   BuildProfile,
   DeployTarget,
+  AllowedSource,
   FePlatformConfig,
   FeModuleConfig,
+  DepsConfig,
+  LiveConfig,
   Provenance,
   AuthProvider,
 } from "./platform-schema";

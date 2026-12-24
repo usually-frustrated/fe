@@ -17,10 +17,17 @@ export interface DeployTarget {
   jitPlugins?: string[];
 }
 
+export interface AllowedSource {
+  uri: string;
+  allow?: string[];
+  dangerouslyAllowAll?: boolean;
+}
+
 export interface FePlatformConfig {
   plugins?: string[];
   requiredPlugins?: string[];
   jitPlugins?: string[];
+  allowedSources?: AllowedSource[];
   buildProfiles?: Record<string, BuildProfile>;
   targets?: Record<string, DeployTarget>;
   overrides?: Record<string, Partial<DeployTarget>>;
@@ -40,6 +47,22 @@ export interface Provenance {
   target?: string;
   profile?: string;
   actor?: string;
+}
+
+export interface DepsConfig {
+  deps: Record<string, string>;
+  subpaths?: Record<string, string>;
+}
+
+export interface LiveConfig {
+  target?: string;
+  routes: Record<string, string>;
+  modules?: Record<string, string>;
+  release?: {
+    id?: string;
+    updatedAt?: string;
+    provenance?: Provenance;
+  };
 }
 
 export interface AuthProvider {

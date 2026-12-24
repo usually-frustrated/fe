@@ -134,9 +134,9 @@ fe dev invoices
   <p>Run <code>fe inspect @alacrium/fe-sdk --json</code> in <code>sandbox/alacrium-host</code>. The manifest lists Invoices and Reports. <a href="concepts/agents.html#build">Check the evidence →</a></p>
 
   <h3>Extension points</h3>
-  <p>Configure plugins in the platform config (<code>fe.config.json</code> or <code>--platform &lt;uri&gt;</code>).</p>
+  <p>Configure plugins in <code>platform.json</code> (or <code>--platform &lt;uri&gt;</code>). Each config file ships with a JSON Schema at <code>/schemas/v1/</code> and splits along authority boundaries: <code>platform.json</code> (rules), <code>fe.json</code> (module metadata), <code>deps.json</code> (external 3p versions), and per-target <code>live.json</code> (live internal versions and routes).</p>
   <ul>
-    <li><strong>plugins</strong> can replace storage, config, or rollout (<code>activate</code>) adapters and add CLI commands.</li>
+    <li><strong>plugins</strong> can replace storage, config, or rollout (<code>liven</code>) adapters and add CLI commands.</li>
     <li><strong>requiredPlugins</strong> lists plugins that must load before any command runs.</li>
     <li><strong>jitPlugins</strong> adjust build server options. Solid uses <code>@fe/jit-plugin-solid</code>.</li>
     <li><strong>buildProfiles</strong> and <strong>targets</strong> separate how code is compiled from where it is deployed.</li>
@@ -150,7 +150,7 @@ fe dev <target>                   # live-reload dev server (same build server pa
 fe check <target>                 # typecheck + contract check
 fe publish <target>               # upload source + register version
 fe preview <path> <specifier@ver> # print a preview ID
-fe activate <id>                  # switch new page loads (pluggable rollout)
+fe liven <id>                     # make a reviewed snapshot live (pluggable rollout)
 fe rollback <path>                # restore one route
 fe serve                          # run the build server
 </textarea>
