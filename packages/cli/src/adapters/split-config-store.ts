@@ -35,8 +35,25 @@ export async function writeLiveConfig(
   root: string,
   config: LiveConfig,
   path: string = DEFAULT_LIVE_PATH,
+  options?: { expectedRevision?: number },
 ): Promise<void> {
   const fullPath = resolveConfigPath(root, path);
+  const current = await readLiveConfig(root, path);
+  const currentRevision = current?.revision ?? 0;
+
+  if (
+    options?.expectedRevision !== undefined &&
+    currentRevision !== options.expectedRevision
+  ) {
+    throw new Error(
+      `LiveConfig revision conflict: expected ${options.expectedRevision}, found ${currentRevision}`,
+    );
+  }
+
+  const nextConfig: LiveConfig = {
+    ...config,
+    revision: currentRevision + 1,
+  };
   await mkdir(dirname(fullPath), { recursive: true });
-  await Bun.write(fullPath, `${JSON.stringify(config, null, 2)}\n`);
+  await Bun.write(fullPath, `${JSON.stringify(nextConfig, null, 2)}\n`);
 }

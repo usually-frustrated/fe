@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createGitHubSourceStorage } from "../src/adapters/github-source-storage";
-import { syncContractTypes } from "../src/plugins/types";
+import { ensureTsconfigTypesInclude, syncContractTypes } from "../src/plugins/types";
 
 describe("syncContractTypes", () => {
   test("writes wrapped module declarations and fe-fallback.d.ts", async () => {
@@ -25,6 +25,36 @@ describe("syncContractTypes", () => {
 
       const fallback = await readFile(join(dir, ".fe", "types", "fe-fallback.d.ts"), "utf8");
       expect(fallback).toContain('declare module "fe:*"');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("ensureTsconfigTypesInclude", () => {
+  test("adds .fe/types to include when missing and returns false when already present", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "fe-tsconfig-"));
+    try {
+      const tsconfigPath = join(dir, "tsconfig.json");
+      await writeFile(tsconfigPath, JSON.stringify({ include: ["src"] }, null, 2), "utf8");
+
+      expect(await ensureTsconfigTypesInclude(dir)).toBe(true);
+      const updated = JSON.parse(await readFile(tsconfigPath, "utf8")) as { include: string[] };
+      expect(updated.include).toEqual(["src", ".fe/types"]);
+
+      expect(await ensureTsconfigTypesInclude(dir)).toBe(false);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("returns false when tsconfig.json is missing or has no include array", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "fe-tsconfig-missing-"));
+    try {
+      expect(await ensureTsconfigTypesInclude(dir)).toBe(false);
+
+      await writeFile(join(dir, "tsconfig.json"), JSON.stringify({ compilerOptions: {} }), "utf8");
+      expect(await ensureTsconfigTypesInclude(dir)).toBe(false);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

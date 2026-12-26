@@ -8,6 +8,8 @@ export interface BuildProfile {
 export interface DeployTarget {
   registry: string;
   defaultProfile: string;
+  prerelease?: boolean;
+  promotesFrom?: string;
   origin?: string;
   storage?: string;
   auth?: string;
@@ -20,6 +22,7 @@ export interface DeployTarget {
 export interface AllowedSource {
   uri: string;
   allow?: string[];
+  targets?: string[];
   dangerouslyAllowAll?: boolean;
 }
 
@@ -56,6 +59,7 @@ export interface DepsConfig {
 
 export interface LiveConfig {
   target?: string;
+  revision?: number;
   routes: Record<string, string>;
   modules?: Record<string, string>;
   release?: {

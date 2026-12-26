@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { validateModuleContract } from "../src/contract-check";
+import { validateContractSource, validateModuleContract } from "../src/contract-check";
 import { renderSourceFirstHostHtml } from "../src/serve-host";
 
 async function withTempDir(fn: (dir: string) => Promise<void>): Promise<void> {
@@ -104,5 +104,45 @@ describe("validateModuleContract", () => {
       expect(result.hasContract).toBe(false);
       expect(result.errors).toContain("Missing src/index.ts");
     });
+  });
+
+  test("rejects runtime exports in contract.ts", () => {
+    const errors = validateContractSource(
+      "export const foo = 1;\nexport function bar() {}\nexport class Baz {}\nexport default {};\n",
+    );
+    expect(errors.length).toBeGreaterThanOrEqual(4);
+    expect(errors.some((e) => e.includes("export const"))).toBe(true);
+    expect(errors.some((e) => e.includes("export function"))).toBe(true);
+    expect(errors.some((e) => e.includes("export class"))).toBe(true);
+    expect(errors.some((e) => e.includes("export default"))).toBe(true);
+  });
+
+  test("rejects value imports, relative imports, and fe:* imports", () => {
+    const errors = validateContractSource(
+      [
+        'import { x } from "some-pkg";',
+        'import type { A } from "./local";',
+        'import type { B } from "../parent";',
+        'import type { C } from "fe:runtime";',
+        "export interface Ok { a: string }",
+      ].join("\n"),
+    );
+    expect(errors.some((e) => e.includes("value imports"))).toBe(true);
+    expect(errors.some((e) => e.includes("./local"))).toBe(true);
+    expect(errors.some((e) => e.includes("../parent"))).toBe(true);
+    expect(errors.some((e) => e.includes("fe:runtime"))).toBe(true);
+  });
+
+  test("enforces allowedDeps for import type", () => {
+    const source = [
+      'import type { A } from "@conqueso/fe-a";',
+      'import type { B } from "@conqueso/fe-b";',
+      "export type Combined = A & B;",
+    ].join("\n");
+
+    expect(validateContractSource(source, ["@conqueso/fe-a", "@conqueso/fe-b"])).toEqual([]);
+    const errors = validateContractSource(source, ["@conqueso/fe-a"]);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("@conqueso/fe-b");
   });
 });

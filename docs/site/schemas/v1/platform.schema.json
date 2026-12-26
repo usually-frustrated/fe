@@ -32,6 +32,10 @@
             "type": "array",
             "items": { "type": "string" }
           },
+          "targets": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "dangerouslyAllowAll": { "type": "boolean" }
         }
       }
@@ -61,6 +65,8 @@
         "properties": {
           "registry": { "type": "string" },
           "defaultProfile": { "type": "string" },
+          "prerelease": { "type": "boolean", "description": "When true, marks a lower/pre-release target (dev, staging). Omitted/false defaults to a full live release target." },
+          "promotesFrom": { "type": "string", "description": "Optional lower target name where a release must be observed before promoting here." },
           "origin": { "type": "string" },
           "storage": { "type": "string" },
           "auth": { "type": "string" },

@@ -12,6 +12,10 @@
       "type": "string",
       "description": "Deploy target name (e.g. staging, prod)."
     },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
     "routes": {
       "type": "object",
       "description": "Map of URL path to live module specifier@version.",

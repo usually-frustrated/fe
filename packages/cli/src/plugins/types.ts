@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Plugin } from "@fe/core";
 
@@ -24,6 +24,34 @@ function wrapModuleDeclaration(specifier: string, content: string): string {
     .map((line) => (line.length > 0 ? `  ${line}` : ""))
     .join("\n");
   return `declare module "${specifier}" {\n${indented}\n}\n`;
+}
+
+export async function ensureTsconfigTypesInclude(cwd: string): Promise<boolean> {
+  const tsconfigPath = join(cwd, "tsconfig.json");
+  let raw: string;
+  try {
+    raw = await readFile(tsconfigPath, "utf8");
+  } catch {
+    return false;
+  }
+
+  let parsed: { include?: unknown; [key: string]: unknown };
+  try {
+    parsed = JSON.parse(raw) as { include?: unknown; [key: string]: unknown };
+  } catch {
+    return false;
+  }
+
+  if (!Array.isArray(parsed.include)) {
+    return false;
+  }
+  if (parsed.include.includes(".fe/types")) {
+    return false;
+  }
+
+  parsed.include.push(".fe/types");
+  await writeFile(tsconfigPath, `${JSON.stringify(parsed, null, 2)}\n`, "utf8");
+  return true;
 }
 
 export async function syncContractTypes(
@@ -72,6 +100,7 @@ export const typesPlugin: Plugin = {
         }
 
         const written = await syncContractTypes(ctx.root, contracts);
+        await ensureTsconfigTypesInclude(ctx.root);
         console.log(`Synced ${written.length} type declaration file(s) to .fe/types/`);
       },
     });

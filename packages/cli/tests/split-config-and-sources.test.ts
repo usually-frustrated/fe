@@ -92,6 +92,48 @@ describe("allowedSources", () => {
       ),
     ).not.toThrow();
   });
+
+  test("scopes allowedSources entry by target when targets is non-empty", () => {
+    const scoped: AllowedSource[] = [
+      {
+        uri: "https://us.example.com",
+        allow: ["@conqueso/fe-mfe-a"],
+        targets: ["prod-us"],
+      },
+    ];
+    expect(
+      isSpecifierAllowedFromSource(
+        "@conqueso/fe-mfe-a",
+        "https://us.example.com",
+        scoped,
+        "prod-us",
+      ),
+    ).toBe(true);
+    expect(() =>
+      assertSpecifierAllowed(
+        "@conqueso/fe-mfe-a",
+        "https://us.example.com",
+        scoped,
+        "prod-us",
+      ),
+    ).not.toThrow();
+    expect(
+      isSpecifierAllowedFromSource(
+        "@conqueso/fe-mfe-a",
+        "https://us.example.com",
+        scoped,
+        "prod-gov",
+      ),
+    ).toBe(false);
+    expect(() =>
+      assertSpecifierAllowed(
+        "@conqueso/fe-mfe-a",
+        "https://us.example.com",
+        scoped,
+        "prod-gov",
+      ),
+    ).toThrow(/not allowed/);
+  });
 });
 
 describe("split-config-store", () => {
@@ -120,7 +162,7 @@ describe("split-config-store", () => {
         routes: { "/": "@conqueso/fe-mfe-b@1.0.0" },
       };
       await writeLiveConfig(dir, live);
-      expect(await readLiveConfig(dir)).toEqual(live);
+      expect(await readLiveConfig(dir)).toEqual({ ...live, revision: 1 });
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -134,7 +176,35 @@ describe("split-config-store", () => {
         routes: { "/": "@conqueso/fe-mfe-a@2.0.0" },
       };
       await writeLiveConfig(dir, live, "targets/staging/live.json");
-      expect(await readLiveConfig(dir, "targets/staging/live.json")).toEqual(live);
+      expect(await readLiveConfig(dir, "targets/staging/live.json")).toEqual({
+        ...live,
+        revision: 1,
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("increments revision and rejects stale expectedRevision", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "fe-split-config-"));
+    try {
+      const first: LiveConfig = {
+        target: "prod",
+        routes: { "/": "@conqueso/fe-mfe-a@1.0.0" },
+      };
+      await writeLiveConfig(dir, first, "live.json", { expectedRevision: 0 });
+      expect((await readLiveConfig(dir))?.revision).toBe(1);
+
+      const second: LiveConfig = {
+        target: "prod",
+        routes: { "/": "@conqueso/fe-mfe-a@2.0.0" },
+      };
+      await writeLiveConfig(dir, second, "live.json", { expectedRevision: 1 });
+      expect((await readLiveConfig(dir))?.revision).toBe(2);
+
+      await expect(
+        writeLiveConfig(dir, first, "live.json", { expectedRevision: 1 }),
+      ).rejects.toThrow(/revision conflict.*expected 1.*found 2/i);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
